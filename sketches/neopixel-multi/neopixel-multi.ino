@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 
 /*
@@ -28,7 +31,15 @@ const unsigned int PIXEL_CELLS[] = {
  * Runtime configurables and variables
  */
 // rf24DmxGadget gadget("NeoMC", LED_COUNT);
-DmxNowDmxGadget gadget("NeoMCNow", DMXGADGET_BOARD_XIAO_ESP32S3, LED_COUNT);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_XIAO_ESP32S3
+#endif
+GADGET_CLASS gadget("NeoMCNow", GADGET_BOARD, LED_COUNT);
 
 struct dmxData {
   uint8_t red;
@@ -56,7 +67,7 @@ void loop() {
   dmxData dmx_data[num_cells];
 
   gadget.loop();
-  gadget.receiver.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
+  gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
 
   for(unsigned int i=0; i<LED_COUNT; i++) {
     if (PIXEL_CELLS[i] > 0) {

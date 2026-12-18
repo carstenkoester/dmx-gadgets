@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 // Radio code from https://juskihackery.wordpress.com/2021/01/31/how-the-cheap-wireless-dmx-boards-use-the-nrf24l01-protocol/
 
 #include <SPI.h>
@@ -22,7 +25,7 @@
 #define LED_PIN                        14   // GPIO connected to Neopixel LED Data
 #define LED_COUNT                     100   // How many LED pixels are attached to the Arduino?
 #define LED_CONFIG   NEO_RGB + NEO_KHZ800   // NEO_GRB / NEO_RGB / NEO_RGBW
-#define BAT_VOLT_PIN                  A13   // Battery voltage measure pin
+#define TB_BAT_VOLT_PIN                  A13   // Battery voltage measure pin
 #define STATUS_LED_PIN                 13   // Status indicator LED pin
 #define MAX_ANALOG_VAL             4095.0
 #define MAX_BATTERY_VOLTAGE           4.2   // Max LiPoly voltage of a 3.7 battery is 4.2
@@ -163,7 +166,17 @@ void setup() {
   Serial.begin(115200);
   #endif
 
-  esp_task_wdt_init(WDT_TIMEOUT, true); //enable panic so ESP32 restarts
+  {
+    // Core 3.x: esp_task_wdt_init takes a config struct (core 2.x took timeout, panic)
+    esp_task_wdt_config_t twdt_config = {
+      .timeout_ms = WDT_TIMEOUT * 1000,
+      .idle_core_mask = 0x03,
+      .trigger_panic = true,
+    };
+    if (esp_task_wdt_reconfigure(&twdt_config) != ESP_OK) {
+      esp_task_wdt_init(&twdt_config);   // not initialised yet
+    }
+  } //enable panic so ESP32 restarts
   esp_task_wdt_add(NULL);               //add current thread to WDT watch  
   
   if (!radio.begin()){
@@ -358,7 +371,7 @@ void neopixelOutputLoop(void * parameters) {
 
     // Print a status on every 40th iteration (ie. every 40*25msec = 1000msec = 1 sec).
     if (output_loop_count % 40 == 0) {
-      float voltageLevel = (analogRead(BAT_VOLT_PIN) / MAX_ANALOG_VAL) * 2 * 1.1 * 3.3; // calculate voltage level
+      float voltageLevel = (analogRead(TB_BAT_VOLT_PIN) / MAX_ANALOG_VAL) * 2 * 1.1 * 3.3; // calculate voltage level
       float batteryFraction = voltageLevel / MAX_BATTERY_VOLTAGE;
       Serial.printf("RxCount: %d (avg %f/sec), errCount %d, Bat Voltage: %fV Percent: %.2f%%\n", rxCount, ((float)rxCount/millis()*1000), rxErrCount, voltageLevel, (batteryFraction * 100));
     }

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 #include "esp_wifi.h"
 
@@ -38,7 +41,15 @@ const int DMX_TIMEOUT = 3;    //
 /*
  * Runtime configurables and variables
  */
-DmxNowDmxGadget gadget("Flame", DMXGADGET_BOARD_HUZZAH32_NO_STATUS, 0);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_HUZZAH32_NO_STATUS
+#endif
+GADGET_CLASS gadget("Flame", GADGET_BOARD, 0);
 BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten, as integer value. E.g. value "22" is a gamma of 2.2
 
 // Internal variables used to store output matrix state.
@@ -155,7 +166,7 @@ void setup() {
 
 void loop() {
   gadget.loop();
-  gadget.receiver.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
+  gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
 
   // Calculate loop delay and timings.
   //

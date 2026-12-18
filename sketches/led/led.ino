@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 
 /*
@@ -9,7 +12,15 @@
 /*
  * Runtime configurables and variables
  */
-DmxNowDmxGadget gadget("Candle", BOARD_TYPE);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD BOARD_TYPE
+#endif
+GADGET_CLASS gadget("Candle", GADGET_BOARD);
 
 /*
  * Main functions
