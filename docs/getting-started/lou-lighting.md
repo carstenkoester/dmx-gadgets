@@ -31,7 +31,7 @@ flowchart TD
 - **If you add a new transmitter anyway,** DMXNow is the easiest: one ESP32 board with Ethernet
   between the console's network and the props, and nothing else to set up.
 - **Hardware and size.** DMXNow and sACN over WiFi run on off-the-shelf ESP32 boards as they
-  are; the only soldering is the LEDs -- or not even that, if using a board such the Adafruit
+  are; the only soldering is the LEDs -- or not even that, if using a board such as the Adafruit
   Sparkle Motion with screw terminals. RF24 needs an nRF24L01 radio module wired to the ESP32,
   or an adapter board that has to be made and soldered (for Feather boards, the FeatherWing PCB
   in the WirelessDMXReceiver repository), and the result is bulkier. The smallest supported board,
@@ -169,6 +169,12 @@ Each gadget joins a WiFi network and receives sACN like any other node.
 Inexpensive 2.4 GHz wireless DMX transmitters built around the nRF24L01 radio, often sold as a
 kit of one transmitter and several receivers for regular DMX fixtures. A gadget listens to the
 same transmitter, so one transmitter can feed both the fixtures and the props.
+
+Only these nRF24L01-based systems are compatible (see the
+[protocol description](https://github.com/carstenkoester/WirelessDMXReceiver#protocol) in
+WirelessDMXReceiver).
+Professional wireless DMX systems such as City Theatrical Multiverse use their own radios and
+protocols: a gadget cannot receive them.
 
 The gadget needs an nRF24L01 module next to the ESP32, and no off-the-shelf ESP32 board has one:
 either wire a module to the board, or build an adapter. For Feather boards (e.g. the HUZZAH32)
