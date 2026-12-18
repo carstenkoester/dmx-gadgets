@@ -59,12 +59,14 @@ The transmitter firmware is part of the DMXNow library: `transmitter/DMXNow-Tran
   `-e dmxnow-transmitter` for the Waveshare.
 
 The transmitter listens to sACN **universe 15** and sends DMXNow universe 15. (The universe is
-a setting in the firmware source, `UNIVERSE`; a Bluetooth setting for it is planned.)
+a setting in the firmware source, `UNIVERSE`; a Bluetooth setting for it is planned:
+[DMXNow#22](https://github.com/carstenkoester/DMXNow/issues/22).)
 
 ### Network
 
 Plug the transmitter into the lighting network. It gets its address by **DHCP** (it waits up to
-a minute); many consoles can act as the DHCP server. sACN arrives as multicast, so the console
+a minute); many consoles can act as the DHCP server (a static address is
+[planned](https://github.com/carstenkoester/DMXNow/issues/23)). sACN arrives as multicast, so the console
 only needs to output universe 15 on that network. A switch with spanning tree may take ~30 s
 after the link comes up before traffic flows.
 
