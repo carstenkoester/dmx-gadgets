@@ -1,32 +1,9 @@
 # dmx-gadgets
 
-Small wireless, DMX-controlled ESP32 props and costume pieces for theater: LED candles, flame
-bulbs, NeoPixel strips and whatever else a show needs. The lighting console controls them like
-any other fixture; the gadgets receive DMX over the air, are configured from a phone over
-Bluetooth, and need no WiFi network of their own.
-
-```mermaid
-flowchart LR
-    console["Lighting console<br/>(sACN / E1.31)"] -->|Ethernet| tx["DMXNow transmitter<br/>(ESP32 with Ethernet)"]
-    tx -.->|"DMXNow (ESP-NOW broadcast)"| g1["Gadget"]
-    tx -.-> g2["Gadget"]
-    console -->|Ethernet| ap["WiFi access point"]
-    ap -.->|"sACN over WiFi"| g3["Gadget"]
-    console -->|DMX cable| rf["Commercial 2.4 GHz<br/>wireless DMX transmitter"]
-    rf -.->|nRF24L01| g4["Gadget"]
-```
-
-Three ways to get DMX to a gadget, chosen when the firmware is built:
-
-| | DMXNow | sACN over WiFi | RF24 |
-|---|---|---|---|
-| Transmitter | an ESP32 board with Ethernet running this project's transmitter firmware | any WiFi access point | an inexpensive commercial 2.4 GHz wireless DMX transmitter |
-| Delay (p95, measured) | ~19 ms | ~10-22 ms | not measured |
-| Loss (measured) | 0-0.13% | 0 with a dedicated access point | not measured |
-| More gadgets | no extra airtime (one broadcast for all) | one copy per gadget | no extra airtime |
-| Gadget hardware | any supported ESP32 board | any supported ESP32 board | ESP32 + nRF24L01 module |
-
-Details and conditions: [docs/RESULTS.md](docs/RESULTS.md).
+Small wireless or wired, DMX-controlled ESP32 props and costume pieces for theater: LED candles,
+flame bulbs, NeoPixel strips and whatever else a show needs. The lighting console controls them
+like any other fixture; the gadgets receive DMX over the air or over Ethernet, are configured
+from a phone over Bluetooth, and need no WiFi network of their own.
 
 ## Start here
 
@@ -39,6 +16,32 @@ Details and conditions: [docs/RESULTS.md](docs/RESULTS.md).
 - **[Nancy Nerd](docs/getting-started/nancy-nerd.md)**: you know ESP32s, NeoPixels and sACN and
   want to write your own sketches or build your own hardware. Repository layout, build matrix,
   libraries, protocol specification.
+
+## How DMX gets to a gadget
+
+```mermaid
+flowchart LR
+    console["Lighting console<br/>(sACN / E1.31)"] -->|Ethernet| tx["DMXNow transmitter<br/>(ESP32 with Ethernet)"]
+    tx -.->|"DMXNow (ESP-NOW broadcast)"| g1["Gadget"]
+    tx -.-> g2["Gadget"]
+    console -->|Ethernet| ap["WiFi access point"]
+    ap -.->|"sACN over WiFi"| g3["Gadget"]
+    console -->|DMX cable| rf["Commercial 2.4 GHz<br/>wireless DMX transmitter"]
+    rf -.->|nRF24L01| g4["Gadget"]
+    console -->|"Ethernet (sACN)"| g5["Gadget with Ethernet"]
+```
+
+Four ways to get DMX to a gadget, chosen when the firmware is built:
+
+| | DMXNow | sACN over WiFi | RF24 | Wired sACN |
+|---|---|---|---|---|
+| Transmitter | an ESP32 board with Ethernet running this project's transmitter firmware | any WiFi access point | an inexpensive commercial 2.4 GHz wireless DMX transmitter | none: the gadget is on the lighting network |
+| Delay (p95, measured) | ~19 ms | ~10-22 ms | not measured | ~1 ms |
+| Loss (measured) | 0-0.13% | 0 with a dedicated access point | not measured | 0 |
+| More gadgets | no extra airtime (one broadcast for all) | one copy per gadget | no extra airtime | one cable and switch port per gadget |
+| Gadget hardware | any supported ESP32 board | any supported ESP32 board | ESP32 + nRF24L01 module | an ESP32 board with Ethernet (Olimex ESP32-POE-ISO, which can be powered over PoE; Waveshare ESP32-S3-ETH) |
+
+Details and conditions: [docs/RESULTS.md](docs/RESULTS.md).
 
 ## What is in this repository
 
