@@ -12,7 +12,7 @@ from a phone over Bluetooth, and need no WiFi network of their own.
   it, and how to set it up from your phone. No programming needed.
 - **[Lou Lighting](docs/getting-started/lou-lighting.md)**: you design lighting and know your
   console and sACN. Which transmitter to build or buy, how to set it up, and the trade-offs
-  between DMXNow, sACN over WiFi and RF24.
+  between wired sACN, DMXNow, sACN over WiFi and RF24.
 - **[Nancy Nerd](docs/getting-started/nancy-nerd.md)**: you know ESP32s, NeoPixels and sACN and
   want to write your own sketches or build your own hardware. Repository layout, build matrix,
   libraries, protocol specification.
