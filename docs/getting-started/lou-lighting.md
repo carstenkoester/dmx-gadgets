@@ -13,7 +13,7 @@ flowchart TD
     q0 -->|yes| wired["<b>Wired sACN</b>"]
     q0 -->|"no: wireless"| q1{"Does the venue already send sACN<br/>over a WiFi access point<br/>that is known to work?"}
     q1 -->|yes| sacn["<b>sACN over WiFi</b><br/>quickest"]
-    q1 -->|no| q2{"Is a commercial wireless DMX transmitter<br/>already in use, or should one transmitter<br/>feed both fixtures and props?"}
+    q1 -->|no| q2{"Is a compatible commercial wireless DMX transmitter<br/>already in use, or should one transmitter<br/>feed both fixtures and props?"}
     q2 -->|yes| q3{"Can you build the receiver hardware,<br/>and do the props have room for it?"}
     q3 -->|yes| rf24["<b>RF24</b>"]
     q3 -->|no| dmxnow
@@ -24,14 +24,15 @@ flowchart TD
   reliable path, with nothing on the air.
 - **Use what the venue already has.** If its console already sends sACN over a WiFi access point
   and that path is known to work (multicast set up right, see below), the props only need to join
-  it. If a commercial 2.4 GHz wireless DMX system is in use, the props can listen to its
+  it. If a compatible commercial 2.4 GHz wireless DMX system is in use, the props can listen to its
   transmitter. The same goes if you want one transmitter for both: a "one transmitter + several
   receivers" kit drives the regular DMX fixtures, and the props listen in on the same
   transmission.
 - **If you add a new transmitter anyway,** DMXNow is the easiest: one ESP32 board with Ethernet
   between the console's network and the props, and nothing else to set up.
 - **Hardware and size.** DMXNow and sACN over WiFi run on off-the-shelf ESP32 boards as they
-  are; the only soldering is the LEDs. RF24 needs an nRF24L01 radio module wired to the ESP32,
+  are; the only soldering is the LEDs -- or not even that, if using a board such the Adafruit
+  Sparkle Motion with screw terminals. RF24 needs an nRF24L01 radio module wired to the ESP32,
   or an adapter board that has to be made and soldered (for Feather boards, the FeatherWing PCB
   in the WirelessDMXReceiver repository), and the result is bulkier. The smallest supported board,
   the Seeed XIAO ESP32S3 (about 21 x 18 mm, plus the small antenna that comes with it; attach

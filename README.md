@@ -21,10 +21,10 @@ from a phone over Bluetooth, and need no WiFi network of their own.
 
 ```mermaid
 flowchart LR
-    console["Lighting console<br/>(sACN / E1.31)"] -->|Ethernet| tx["DMXNow transmitter<br/>(ESP32 with Ethernet)"]
+    console["Lighting console<br/>(sACN / E1.31)"] -->|"Ethernet (sACN)"| tx["DMXNow transmitter<br/>(ESP32 with Ethernet)"]
     tx -.->|"DMXNow (ESP-NOW broadcast)"| g1["Gadget"]
     tx -.-> g2["Gadget"]
-    console -->|Ethernet| ap["WiFi access point"]
+    console -->|"Ethernet (sACN)"| ap["WiFi access point"]
     ap -.->|"sACN over WiFi"| g3["Gadget"]
     console -->|DMX cable| rf["Commercial 2.4 GHz<br/>wireless DMX transmitter"]
     rf -.->|nRF24L01| g4["Gadget"]
