@@ -1,0 +1,223 @@
+# Measurements
+
+What the dmxGadget libraries achieve on real hardware: delay, packet loss and range of the
+wireless paths, and what affects them. Measured in December 2026 on a test bench with
+several ESP32 receivers (Adafruit Sparkle Motion Mini and Sparkle Motion, Feather ESP32 V2, Seeed
+XIAO ESP32-S3), an Olimex ESP32-POE-ISO as the DMXNow transmitter, and a Waveshare ESP32-S3-ETH
+for wired sACN. Firmware: Arduino ESP32 core 3.3.13 (ESP-IDF 5.5.6), the libraries as on `main`.
+
+Treat the numbers as relative: a bench is quieter than a show (no wireless mics, crew headsets
+or an audience full of phones), and every venue's 2.4 GHz band is different.
+
+## Contents
+
+1. [Summary: the three wireless paths compared](#1-summary-the-three-wireless-paths-compared)
+2. [DMXNow: WiFi channel](#2-dmxnow-wifi-channel)
+3. [DMXNow: PHY rate](#3-dmxnow-phy-rate)
+4. [DMXNow: range, antennas and placement](#4-dmxnow-range-antennas-and-placement)
+5. [DMXNow: several receivers, and repeating changes](#5-dmxnow-several-receivers-and-repeating-changes)
+6. [Bluetooth configuration window](#6-bluetooth-configuration-window)
+7. [sACN over WiFi](#7-sacn-over-wifi)
+8. [Delay inside the sketch](#8-delay-inside-the-sketch)
+9. [Firmware size](#9-firmware-size)
+10. [Method](#10-method)
+
+## 1. Summary: the three wireless paths compared
+
+sACN from a computer at 40 packets/s, one universe. "Delay" is the delay above the fastest
+packets of a run (see [Method](#10-method)); the fastest packets themselves take about 1 ms.
+
+| Path | Receivers | Lost | Delay p95 | Delay max |
+|---|---|---|---|---|
+| Wired sACN (Ethernet, Waveshare ESP32-S3-ETH) | 1 | 0 / 9,848 | 1.0 ms | 3 ms |
+| sACN over WiFi, dedicated access point, WiFi power save off | 1 | 0 / ~14,800 | ~10 ms | 27-135 ms |
+| sACN over WiFi, dedicated access point, WiFi power save off | 5 | 0 / ~36,900 | 11-22 ms | 25-57 ms |
+| sACN over WiFi, WiFi power save on (Arduino's default) | 1-5 | 0-0.57% | 10-54 ms | ~190-270 ms |
+| DMXNow (sACN over Ethernet to the transmitter, ESP-NOW to the receivers) | 1-5 | 0-0.13% | ~19 ms | 26-48 ms |
+
+- **Wired** is the floor: the sender and the ESP32's receive path add at most ~3 ms.
+- **sACN over WiFi** works very well with a dedicated access point close by, power save off
+  (dmxGadget turns it off), and "multicast to unicast" on the access point (section 7). The
+  access point sends one copy per receiver, so its airtime grows with every gadget; a shared
+  venue access point, distance and more receivers were not measured.
+- **DMXNow** needs no access point and costs the same airtime for any number of receivers (one
+  broadcast per change). Its delay includes a hop through the transmitter (Ethernet, sACN
+  library). ESP-NOW broadcasts are not acknowledged or retried, so a little loss remains; the
+  transmitter can repeat each change (section 5).
+- **RF24** (inexpensive commercial nRF24L01 wireless DMX) was verified end to end (values
+  arrive exactly) but not measured for delay and loss.
+
+## 2. DMXNow: WiFi channel
+
+The channel matters more than anything in the firmware. A channel survey before the show is
+worth it.
+
+On the busiest channel of the first bench location (channel 11), a nearby device reserved the
+channel with a 31 ms "CTS-to-self" every 102.4 ms, the pattern of a WiFi/Bluetooth combo chip
+protecting its Bluetooth time slots. Every station on the channel, the DMXNow transmitter
+included, has to wait while such a reservation runs: about 35-40% of the packets went out up to
+31 ms late, on a 100 ms rhythm. Neither the ESP-IDF driver, nor WiFi modem sleep, nor task
+scheduling played a part.
+
+Same transmitter, same rate (802.11b 11 Mbps), 3 x 400 packets per channel:
+
+| Channel | Loss | Delay p95 | Packets later than 3 ms |
+|---|---|---|---|
+| 1 (busy) | 1.1% | 44-65 ms | 80% |
+| 4 (quiet) | 0.25% | 10-12 ms | 21% |
+| 6 (busy) | 2.7% | 23-35 ms | 55% |
+| 7 (quiet) | 0.9% | 9-12 ms | 23% |
+| 9 (quiet) | 0.08% | 9-12 ms | 18-25% |
+| 11 (reservations) | 0.6% | 26-30 ms | 38% |
+
+The transmitter's channel is a Bluetooth setting and changes immediately; receivers are set to
+the same channel over Bluetooth.
+
+## 3. DMXNow: PHY rate
+
+The PHY rate decides most of the remaining loss. Every OFDM rate (802.11g and 802.11n, whatever
+the modulation) lost about the same, 2-3%, while the 802.11b rates lost far less:
+
+| Rate | Loss (channel 11, 1 m) | Airtime per full-universe packet |
+|---|---|---|
+| 802.11b 1 Mbps | 0.00% | 4.8 ms |
+| 802.11b 2 Mbps | 0.25% | 2.4 ms |
+| 802.11b 5.5 Mbps | 0.25% | 0.93 ms |
+| **802.11b 11 Mbps (default)** | **0.67%** | **0.51 ms** |
+| 802.11g 6 / 12 / 24 Mbps | 2.2-2.8% | 0.79 / 0.40 / 0.21 ms |
+| HT20 MCS0 / MCS1 / MCS3 | 2.1-2.2% | 0.74 / 0.39 / 0.22 ms |
+| HT20 MCS1 short GI (the default before) | 2.3% | 0.36 ms |
+| 802.11g 54 Mbps | ESP32 receiver decoded nothing | 0.11 ms |
+
+End to end, from sACN fades through the real transmitter: changing from channel 11 + MCS1 SGI to
+channel 9 + 11 Mbps took the fade delay p95 from 34-38 ms to 15-18 ms and the loss from 1.5-4.5%
+to 0. At the current bench location (channel 9, 11 Mbps) one receiver loses 0.13-0.14%, all of
+it single packets. The full rate table, with airtime per rate, is in the
+[DMXNow README](https://github.com/carstenkoester/DMXNow#phy-rate).
+
+Near the edge of range the order changes (section 4): there, 2 and 5.5 Mbps get through where
+11 Mbps and OFDM do not.
+
+## 4. DMXNow: range, antennas and placement
+
+A test transmitter stepped through seven PHY rates, 60 s each, with a diagnostic block in every
+packet; a receiver logged every packet. Indoors, through drywall:
+
+| Rate | ~10-12 m, onboard antenna | same, external antenna | same, external, receiver away from phones and laptops | ~20-25 m, 4 walls, external antenna |
+|---|---|---|---|---|
+| 802.11b 1 Mbps | 60% lost | 51% | **8%** | 73-74% |
+| 802.11b 2 Mbps | 52% | 50% | **8%** | 67-69% |
+| 802.11b 5.5 Mbps | 53% | 50% | **10%** | 85-97% |
+| 802.11b 11 Mbps | 90% | 59% | **12%** | 96% |
+| 802.11g 6 Mbps | 58% | 55% | 56% | 77-79% |
+| HT20 MCS0 | 67% | 53% | 46% | 75-81% |
+| HT20 MCS1 short GI | 95% | 58% | 50% | 98-100% |
+| RSSI of the packets received | -88 dBm | -82 dBm | -74..-78 dBm | -87..-92 dBm |
+
+- **External antenna on the transmitter:** about 6 dB more signal than the onboard PCB antenna
+  of the same board. At the far spot the onboard antenna got nothing through at all.
+- **Receiver placement:** moving the receiver 2-3 m away from phones, laptops and WiFi gear (and
+  ~1 m closer) cut 802.11b loss from ~50% to 8-12% in one 7-minute cycle; a 35-minute run at
+  the same spot later gave 19-22% for 802.11b and 31-42% for OFDM. Keep receivers and the
+  transmitter away from other 2.4 GHz devices where possible.
+- **At the edge of range** the slow 802.11b rates (1, 2, 5.5 Mbps) are the most robust; 11 Mbps
+  and OFDM fail first. 1 Mbps was not better than 2 Mbps, probably because its 4.8 ms frames are
+  more likely to be hit by bursts of interference.
+- Loss near the edge comes as many short gaps (longest ~0.5 s at 2/5.5 Mbps), except at 11 Mbps
+  and MCS1 SGI (outages of 7-20 s).
+- The Olimex ESP32-POE-ISO and the Waveshare ESP32-S3-ETH, both with external antennas,
+  performed the same.
+- A board without an antenna on its antenna connector (XIAO ESP32-S3 without its antenna,
+  1-2 m away) received at -90 dBm and lost ~35%; with the supplied flexible antenna: -30 dBm.
+
+Recommendation: 802.11b rates, 11 Mbps normally and 2 or 5.5 Mbps for range; an external
+antenna on the transmitter; a quiet channel; receivers away from phones and laptops.
+
+## 5. DMXNow: several receivers, and repeating changes
+
+**Five receivers at once** (three runs of 60 s idle + three fades each, channel 9, 11 Mbps):
+of the four with a good signal, three lost nothing and one lost 0.13%, and no packet was lost by
+more than one receiver (the fifth had no antenna attached at the time, see section 4).
+The losses are independent per receiver, at the receiving end, not on the air.
+
+**Repeating changes.** ESP-NOW broadcasts are neither acknowledged nor retried. With the
+transmitter's "Repeat Changes" setting on, every change goes out a second time 5 ms later.
+Five receivers, three runs each, interleaved:
+
+| Repeat | Packets sent per run | Changes lost, all 5 receivers |
+|---|---|---|
+| off | ~1,880 | 2 / 23,040 |
+| on | ~3,410 | **0** / 23,040 |
+
+Every packet lost with repeat on was made good by its repeat. The cost: during fades every
+packet goes out twice. Off by default; worth turning on in a noisy venue when airtime is not
+scarce.
+
+## 6. Bluetooth configuration window
+
+Gadgets and the transmitter are configured over Bluetooth LE for a short window after power-up
+(60 s). WiFi/ESP-NOW and Bluetooth share one radio, so advertising costs packets:
+
+| Bluetooth state (DMXNow receiver, quiet channel, 11 Mbps) | Loss, idle | Loss, fades |
+|---|---|---|
+| window closed | 0.0% | 0.0% |
+| window open, advertising every 20-40 ms (the BLE stack's usual default) | 9.4% | 8.1% |
+| window open, advertising every 500-1000 ms (BLEConfig's default) | 0.0% | 0.3% |
+
+BLEConfig therefore advertises every 500-1000 ms. A computer or phone that scans actively near
+a receiver while the window is open can make loss worse. After the window closes, Bluetooth is off.
+
+## 7. sACN over WiFi
+
+**The access point must turn multicast into unicast.** sACN is multicast. Many access points
+send multicast only after a DTIM beacon (in the test, one packet per beacon, ~9 per second
+instead of 40), and the sender stalls. With "multicast to unicast" (also called "multicast
+enhancement") the access point sends each receiver its own unicast copy: all 40 packets per
+second arrived on time, with 802.11 acknowledgements and retries, which is why loss was so low.
+The cost is airtime per receiver: five receivers, five copies.
+
+**WiFi power save off.** With the Arduino default (modem sleep) the access point holds packets
+for a sleeping receiver: rare stalls of ~200-270 ms, and 0.1-0.57% loss. dmxGadget turns power
+save off; then: no loss, delay p95 ~10 ms with one receiver and 11-22 ms with five. With five
+receivers, each keeps its rank from run to run (the access point serves its copies in a fixed
+order).
+
+Multicast (through multicast to unicast) and plain unicast to one receiver performed the same.
+
+## 8. Delay inside the sketch
+
+The figures above end in the receiver's packet callback. The show sketches update their LEDs
+once per `loop()` (`delay(25)` and then `strip.show()`), which adds 0-28 ms after reception. A
+sketch that needs less can update more often.
+
+## 9. Firmware size
+
+With BLEConfig on NimBLE, a gadget is about 1.2 MB and fits the default partition table (two
+1.25 MB app partitions, room for over-the-air updates). With the Arduino core's Bluedroid stack
+it was about 1.75 MB.
+
+| Firmware | Bluedroid | NimBLE |
+|---|---|---|
+| DMXNow receiver (diagnostic build) | ~1,760 KiB | 1,218 KiB |
+| DMXNow transmitter (Olimex) | 1,747 KiB | 1,236 KiB |
+
+## 10. Method
+
+- **Sender:** sACN from a Linux computer at 40 packets/s, universe 15, either constant values
+  or 10-12 s fades. Most runs put a 16-bit counter into the last two slots, so that every packet
+  is a change.
+- **Receivers:** diagnostic sketches that print one line per packet with the device's
+  microsecond clock: for DMXNow from the ESP-NOW receive callback, for sACN from the sACN
+  library's callback in the real dmxGadget receive path.
+- **Loss:** from DMXNow sequence numbers or the counter in the sACN data. "Changes lost" counts
+  fade values the sender produced that a receiver never showed.
+- **Delay:** sender time to receive callback. The two clocks are not synchronised, so delay is
+  measured above a lower envelope of (receive - send) with the clock drift fitted out: it is the
+  delay relative to the fastest packets of a run, which is what a viewer notices.
+- **Conditions** were interleaved (A, B, A, B, ...): run-to-run differences on a 2.4 GHz channel
+  are large, so only conditions measured side by side are compared.
+- **Channel survey:** a WiFi card in monitor mode, 8-20 s per channel: frames, beacons, airtime,
+  and the share of time under long reservations (NAV).
+- **Range tests:** a test transmitter that steps through PHY rates on its own, carrying send
+  time, rate and sequence in every packet, so the receiver can attribute every packet and every
+  gap to a rate without a shared schedule.
