@@ -89,7 +89,7 @@ your phone stays connected). Then Bluetooth switches off for the show.
 
 You need from your lighting designer: the **DMX address**, the **universe** and the **WiFi
 channel** the DMXNow transmitter uses. (A new gadget starts with universe 1 and channel 1; the
-DMXNow transmitter starts with universe 15 and channel 11, so these always need setting.)
+DMXNow transmitter starts with universe 15 and channel 11, so these always need setting; [to be fixed](https://github.com/carstenkoester/dmxGadget/issues/14).)
 
 1. Install a Bluetooth LE app: **nRF Connect** or **LightBlue** (iPhone and Android).
 2. Switch the gadget on (or press its reset button), and within a minute scan in the app. It
