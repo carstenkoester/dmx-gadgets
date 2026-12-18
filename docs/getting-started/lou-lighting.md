@@ -1,33 +1,80 @@
 # Getting started: Lou Lighting
 
 You design the lighting, run (or program) the console, and know what sACN and a universe are.
-This guide covers the transmitter side: which way to get DMX to the gadgets, what to build or
-buy, and how to set it up, with the trade-offs measured on real hardware.
+This guide covers the transmitter side: which way to get DMX to the gadgets (wired or one of
+three wireless paths), what to build or buy, and how to set it up, with the trade-offs measured
+on real hardware.
 
 ## Which path?
 
 ```mermaid
 flowchart TD
-    q1{"Can you put an ESP32 board with<br/>Ethernet on the lighting network?"}
-    q1 -->|yes| dmxnow["<b>DMXNow</b><br/>recommended"]
-    q1 -->|no| q2{"Is there a WiFi access point<br/>you control, near the stage?"}
-    q2 -->|yes| sacn["<b>sACN over WiFi</b>"]
-    q2 -->|no| rf24["<b>RF24</b><br/>commercial wireless DMX transmitter"]
+    q0{"Can the prop have<br/>a network cable?"}
+    q0 -->|yes| wired["<b>Wired sACN</b>"]
+    q0 -->|"no: wireless"| q1{"Does the venue already send sACN<br/>over a WiFi access point<br/>that is known to work?"}
+    q1 -->|yes| sacn["<b>sACN over WiFi</b><br/>quickest"]
+    q1 -->|no| q2{"Is a commercial wireless DMX transmitter<br/>already in use, or should one transmitter<br/>feed both fixtures and props?"}
+    q2 -->|yes| q3{"Can you build the receiver hardware,<br/>and do the props have room for it?"}
+    q3 -->|yes| rf24["<b>RF24</b>"]
+    q3 -->|no| dmxnow
+    q2 -->|no| dmxnow["<b>DMXNow</b><br/>easiest new transmitter"]
 ```
 
-| | DMXNow | sACN over WiFi | RF24 |
-|---|---|---|---|
-| Transmitter | Olimex ESP32-POE-ISO or Waveshare ESP32-S3-ETH with this project's firmware | a WiFi access point on the lighting network | an inexpensive 2.4 GHz wireless DMX transmitter on a DMX cable |
-| Console output | sACN | sACN | DMX (or sACN through a node) |
-| Delay, p95 | ~19 ms | ~10 ms (one gadget) to ~22 ms (five) | not measured |
-| Loss | 0-0.13% per gadget (0 with "Repeat Changes") | 0 with a dedicated access point | not measured |
-| Airtime | one broadcast for all gadgets | one copy per gadget | continuous carrier on ~1 MHz |
-| Gadget setup | universe, WiFi channel, address | WiFi name and passphrase, universe, address | radio ID colour, address |
-| Watch out for | pick a quiet WiFi channel; external antenna for range | the access point needs "multicast to unicast"; a shared venue access point is untested | the transmitter picks its RF channel at power-up |
+- **Wired or wireless** comes first. A prop that can have a cable gets the fastest and most
+  reliable path, with nothing on the air.
+- **Use what the venue already has.** If its console already sends sACN over a WiFi access point
+  and that path is known to work (multicast set up right, see below), the props only need to join
+  it. If a commercial 2.4 GHz wireless DMX system is in use, the props can listen to its
+  transmitter. The same goes if you want one transmitter for both: a "one transmitter + several
+  receivers" kit drives the regular DMX fixtures, and the props listen in on the same
+  transmission.
+- **If you add a new transmitter anyway,** DMXNow is the easiest: one ESP32 board with Ethernet
+  between the console's network and the props, and nothing else to set up.
+- **Hardware and size.** DMXNow and sACN over WiFi run on off-the-shelf ESP32 boards as they
+  are; the only soldering is the LEDs. RF24 needs an nRF24L01 radio module wired to the ESP32,
+  or an adapter board that has to be made and soldered (for Feather boards, the FeatherWing PCB
+  in the WirelessDMXReceiver repository), and the result is bulkier. The smallest supported board,
+  the Seeed XIAO ESP32S3 (about 21 x 18 mm, plus the small antenna that comes with it; attach
+  it), is small enough for, say, a taper candle with a cylindrical battery.
 
-Measurements and conditions: [RESULTS.md](../RESULTS.md). In short: DMXNow needs no access
-point and its airtime does not grow with the number of gadgets; sACN over a dedicated access
-point was slightly faster with one to five gadgets.
+| | Wired sACN | DMXNow | sACN over WiFi | RF24 |
+|---|---|---|---|---|
+| Quickest when | the prop can have a cable | you add a new transmitter | the venue already sends sACN over WiFi, known to work | a compatible transmitter is already in use, or one transmitter feeds fixtures and props |
+| Transmitter | none: the prop is on the lighting network | Olimex ESP32-POE-ISO or Waveshare ESP32-S3-ETH with this project's firmware | a WiFi access point on the lighting network | an inexpensive 2.4 GHz wireless DMX transmitter on a DMX cable |
+| Console output | sACN | sACN | sACN | DMX (or sACN through a node) |
+| Prop hardware | an ESP32 board with Ethernet: Olimex ESP32-POE-ISO, Waveshare ESP32-S3-ETH | off-the-shelf ESP32 boards, as they are | off-the-shelf ESP32 boards, as they are | ESP32 board + nRF24L01 module: wiring or an adapter board to build |
+| Smallest prop | a board with an Ethernet jack, plus the cable | XIAO ESP32S3, about 21 x 18 mm | XIAO ESP32S3, about 21 x 18 mm | bulkier: board, radio module and its antenna |
+| Power | PoE on the Olimex (check its power budget for LEDs), or a supply | battery or USB | battery or USB | battery or USB |
+| Delay, p95 | ~1 ms | ~19 ms | ~10 ms (one gadget) to ~22 ms (five) | not measured |
+| Loss | 0 | 0-0.13% per gadget (0 with "Repeat Changes") | 0 with a dedicated access point | not measured |
+| Airtime | none | one broadcast for all gadgets | one copy per gadget | continuous carrier on ~1 MHz |
+| Gadget setup | universe, address | universe, WiFi channel, address | WiFi name and passphrase, universe, address | radio ID colour, address |
+| Watch out for | a cable to every prop; needs DHCP | pick a quiet WiFi channel; external antenna for range | the access point needs "multicast to unicast"; a shared venue access point is untested | the transmitter picks its RF channel at power-up |
+
+Measurements and conditions: [RESULTS.md](../RESULTS.md). In short: wired is the floor; DMXNow
+needs no access point and its airtime does not grow with the number of gadgets; sACN over a
+dedicated access point was slightly faster with one to five gadgets.
+
+## Wired sACN
+
+The gadget itself is an ESP32 board with Ethernet, plugged into the lighting network like any
+other sACN node. No radio is involved.
+
+- **Boards:** Olimex ESP32-POE-ISO (LAN8720; can be powered over PoE, so one cable carries data
+  and power; check the board's PoE power budget before running LEDs from it) or Waveshare
+  ESP32-S3-ETH (W5500).
+- **Firmware:** any gadget sketch, put on the board as in the
+  [Paula Propmaker guide, step 5](paula-propmaker.md#5-put-the-gadget-firmware-on-the-board),
+  with two names changed near the top of the sketch: the gadget class `DmxNowDmxGadget` becomes
+  `sACNDmxGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
+  `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`. Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
+  the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM.
+  On the Olimex the NeoPixel sketch fills 99% of the default app partition; if a larger sketch
+  does not fit, choose the **Huge APP** partition scheme (which gives up over-the-air updates).
+- **Network:** the gadget gets its address by DHCP and waits until it has one. As with the
+  DMXNow transmitter, a switch with spanning tree may take ~30 s after the link comes up.
+- **Gadget settings** (Bluetooth): **DMX Universe** (any) and **DMX Address**. The WiFi settings
+  are not offered on boards with Ethernet.
 
 ## DMXNow
 
@@ -118,9 +165,16 @@ Each gadget joins a WiFi network and receives sACN like any other node.
 
 ## RF24 (commercial wireless DMX)
 
-Inexpensive 2.4 GHz wireless DMX transmitters built around the nRF24L01 radio. The gadget needs
-an nRF24L01 module (for Feather boards there is an adapter FeatherWing in the
-[WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) repository).
+Inexpensive 2.4 GHz wireless DMX transmitters built around the nRF24L01 radio, often sold as a
+kit of one transmitter and several receivers for regular DMX fixtures. A gadget listens to the
+same transmitter, so one transmitter can feed both the fixtures and the props.
+
+The gadget needs an nRF24L01 module next to the ESP32, and no off-the-shelf ESP32 board has one:
+either wire a module to the board, or build an adapter. For Feather boards (e.g. the HUZZAH32)
+there is an adapter FeatherWing in the
+[WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) repository: the
+PCB has to be ordered from a board maker and soldered. Either way the prop gets bulkier than
+with DMXNow or sACN over WiFi.
 
 - Set the transmitter's ID colour (red, green, yellow, blue, magenta, cyan or white) and set the
   gadget's **Radio ID** to the same colour (1-7 in that order; 0 = any).
