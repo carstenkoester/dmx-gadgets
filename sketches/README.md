@@ -14,6 +14,7 @@ library.
 | `neopixel-rr` | a NeoPixel strip in N groups, one RGB colour (3 channels) per group, repeated along the strip | Sparkle Motion Mini |
 | `propmaker-rgb` | an RGB LED on the Adafruit PropMaker FeatherWing | HUZZAH32 + PropMaker |
 | `rgb` | an RGB LED | Sparkle Motion Mini |
+| `strip-test` | a NeoPixel strip: red, green, blue, white, rainbow; no DMX, no gadget libraries (hardware check) | Sparkle Motion Mini (pin is a setting) |
 | `capture` | nothing: captures raw nRF24L01 wireless-DMX packets for troubleshooting | any RF24 board |
 | `tinkerbell` | a NeoPixel strip from nRF24L01 wireless DMX, standalone (before the library existed) | HUZZAH32 + PropMaker |
 
