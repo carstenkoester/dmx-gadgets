@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-// Radio code from https://juskihackery.wordpress.com/2021/01/31/how-the-cheap-wireless-dmx-boards-use-the-nrf24l01-protocol/
+// Radio code from https://oscarnet.eu/how-the-cheap-wireless-dmx-boards-use-the-nrf24l01-protocol/
+// (originally on juskihackery.wordpress.com, now a private site)
 
 #include <SPI.h>
 #include <nRF24L01.h>
@@ -94,7 +95,7 @@ static uint8_t dmxBuf[DMX_BUFSIZE];
  * Helper function to convert a (Unit ID, Channel ID) tuple into the
  * RF24 header structure that is used for this tuple.
  *
- * Ref https://juskihackery.wordpress.com/2021/01/31/how-the-cheap-wireless-dmx-boards-use-the-nrf24l01-protocol/
+ * Ref https://oscarnet.eu/how-the-cheap-wireless-dmx-boards-use-the-nrf24l01-protocol/
  * for a description of these values.
  *
  */

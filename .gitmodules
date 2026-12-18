@@ -1,0 +1,12 @@
+[submodule "libs/BLEConfig"]
+	path = libs/BLEConfig
+	url = https://github.com/carstenkoester/BLEConfig.git
+[submodule "libs/DMXNow"]
+	path = libs/DMXNow
+	url = https://github.com/carstenkoester/DMXNow.git
+[submodule "libs/WirelessDMXReceiver"]
+	path = libs/WirelessDMXReceiver
+	url = https://github.com/carstenkoester/WirelessDMXReceiver.git
+[submodule "libs/dmxGadget"]
+	path = libs/dmxGadget
+	url = https://github.com/carstenkoester/dmxGadget.git

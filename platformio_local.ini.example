@@ -1,0 +1,29 @@
+; Local PlatformIO settings: copy to platformio_local.ini (not in git) and adapt.
+; platformio.ini reads it after itself, so a section here adds to or overrides the same
+; section there, and new [env:...] sections become additional envs.
+
+; Serial port for every firmware env (instead of auto-detection). Prefer a stable path:
+; /dev/serial/by-id/... on Linux, /dev/cu.usbserial-... on macOS, COMn on Windows.
+;[esp32]
+;upload_port = /dev/serial/by-id/usb-1a86_USB_Single_Serial_XXXXXXXXXX-if00
+;monitor_port = ${this.upload_port}
+
+; A transmitter in use: refuse uploads unless DMX_FLASH_TRANSMITTER=yes is set.
+;[env:dmxnow-transmitter-olimex]
+;custom_upload_guard = DMX_FLASH_TRANSMITTER
+;upload_port = /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
+;monitor_port = ${this.upload_port}
+
+; One of the sketches on another board (a board constant from dmxGadget-boards.h).
+; custom_matrix = yes adds it to tools/build_matrix.py's default list.
+;[env:neopixel-dmxnow-feather-v2]
+;extends = env:neopixel-dmxnow
+;board = adafruit_feather_esp32_v2
+;build_src_flags = -DGADGET_CLASS=DmxNowDmxGadget -DGADGET_BOARD=DMXGADGET_BOARD_FEATHER_ESP32_V2
+;custom_matrix = yes
+
+; A sketch folder of your own, outside this repository (a path with a '/' is relative to
+; this directory).
+;[env:my-prop]
+;extends = dmxnow
+;custom_sketch = ../my-props/my-prop
