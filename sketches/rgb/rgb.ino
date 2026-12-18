@@ -1,10 +1,21 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 #include "esp_wifi.h"
 
 /*
  * Compile-time configurables
  */
-const dmxgadget_board_t  BOARD               = DMXGADGET_BOARD_SPARKLE_MOTION_MINI;
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
+#endif
+const dmxgadget_board_t  BOARD               = GADGET_BOARD;
 // const uint8_t            LED_PINS[3]         = {19, 22, 21};  // Sparkle Motion
 const uint8_t            LED_PINS[2]         = {32, 33};      // Sparkle Motion Mini
 
@@ -17,7 +28,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-DmxNowDmxGadget gadget("RGBNow", BOARD, 0);
+GADGET_CLASS gadget("RGBNow", BOARD, 0);
 
 // Pre-create a dimming curve
 uint16_t incandescent_curve[256];
@@ -48,7 +59,7 @@ void setup() {
 void loop() {
   gadget.loop();
 
-  gadget.receiver.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
+  gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
   for (int i=0; i<(sizeof(LED_PINS)/sizeof(LED_PINS[0])); i++) {
     ledcWrite(LED_PINS[i], incandescent_curve[dmx_data[i]]);
   }

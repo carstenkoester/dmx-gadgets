@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 
 /*
@@ -10,7 +13,15 @@
 /*
  * Runtime configurables and variables
  */
-rf24DmxGadget gadget("RGB", DMXGADGET_BOARD_HUZZAH32_RF24, 0);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS rf24DmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_HUZZAH32_RF24
+#endif
+GADGET_CLASS gadget("RGB", GADGET_BOARD, 0);
 
 struct dmxData {
   uint8_t red;
@@ -32,7 +43,7 @@ void setup() {
 void loop() {
   gadget.loop();
 
-  gadget.receiver.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
+  gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
   analogWrite(LED_R, dmx_data.red);
   analogWrite(LED_G, dmx_data.green);
   analogWrite(LED_B, dmx_data.blue);

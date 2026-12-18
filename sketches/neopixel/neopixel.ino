@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 
 /*
@@ -8,7 +11,15 @@
 /*
  * Runtime configurables and variables
  */
-DmxNowDmxGadget gadget("NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
+#endif
+GADGET_CLASS gadget("NeoNow", GADGET_BOARD, LED_COUNT);
 
 struct dmxData {
   uint8_t intensity;
@@ -32,7 +43,7 @@ inline uint8_t pixelIntensity(uint8_t value)
 void loop() {
   gadget.loop();
 
-  gadget.receiver.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
+  gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
   if (dmx_data.macro < 128) {
     for(unsigned int i=0; i<gadget.strip.numPixels(); i++) {
       gadget.strip.setPixelColor(i, pixelIntensity(dmx_data.red), pixelIntensity(dmx_data.green), pixelIntensity(dmx_data.blue));

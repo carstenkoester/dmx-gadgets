@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: BSD-2-Clause
+// Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
+
 #include <dmxGadget.h>
 #include "esp_wifi.h"
 
@@ -14,7 +17,15 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-DmxNowDmxGadget gadget("CandleNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
+// Build-matrix hook: the repository's platformio.ini selects protocol and board with
+// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+#ifndef GADGET_CLASS
+#define GADGET_CLASS DmxNowDmxGadget
+#endif
+#ifndef GADGET_BOARD
+#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
+#endif
+GADGET_CLASS gadget("CandleNow", GADGET_BOARD, 0);
 
 // Pre-create a dimming curve
 uint16_t incandescent_curve[256];
@@ -42,6 +53,6 @@ void setup() {
 void loop() {
   gadget.loop();
 
-  ledcWrite(LED_CH1, incandescent_curve[gadget.receiver.getValue(gadget.dmxAddress.value())]);
+  ledcWrite(LED_CH1, incandescent_curve[gadget.getValue(gadget.dmxAddress.value())]);
   delay(25);
 }
