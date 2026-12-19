@@ -34,6 +34,7 @@ packets of a run (see [Method](#10-method)); the fastest packets themselves take
 | sACN over WiFi, dedicated access point, WiFi power save off | 5 | 0 / ~36,900 | 11-22 ms | 25-57 ms |
 | sACN over WiFi, WiFi power save on (Arduino's default) | 1-5 | 0-0.57% | 10-54 ms | ~190-270 ms |
 | DMXNow (sACN over Ethernet to the transmitter, ESP-NOW to the receivers) | 1-5 | 0-0.13% | ~19 ms | 26-48 ms |
+| RF24 (wired DMX into an inexpensive commercial nRF24L01 transmitter) | 1 | gaps: 390 / 102,400 radio packets | 46 ms | 55 ms |
 
 - **Wired** is the floor: the sender and the ESP32's receive path add at most ~3 ms.
 - **sACN over WiFi** works very well with a dedicated access point close by, power save off
@@ -44,8 +45,15 @@ packets of a run (see [Method](#10-method)); the fastest packets themselves take
   broadcast per change). Its delay includes a hop through the transmitter (Ethernet, sACN
   library). ESP-NOW broadcasts are not acknowledged or retried, so a little loss remains; the
   transmitter can repeat each change (section 5).
-- **RF24** (inexpensive commercial nRF24L01 wireless DMX) was verified end to end (values
-  arrive exactly) but not measured for delay and loss.
+- **RF24** (inexpensive commercial nRF24L01 wireless DMX): the transmitter sends the whole
+  universe over and over (19 radio packets, about 28 times a second), changed or not. So every
+  slot is refreshed about every 35 ms, and the delay is mostly the wait for the next refresh:
+  median 26 ms, p95 46 ms above the fastest values, which took ~6 ms from the computer through
+  an sACN-to-DMX node and the transmitter to the gadget. A value that lasts less than one refresh can
+  be skipped: in 10 s fades at 40 packets/s, 22% of the steps that lasted 25 ms never showed,
+  1.3% of those that lasted 50 ms. Fades arrive as steps about 35 ms apart; chases or strobes
+  faster than ~15 Hz can drop steps. Measured with one transmitter model, 4 runs of 3 fades
+  (section 10).
 
 ## 2. DMXNow: WiFi channel
 
@@ -218,6 +226,10 @@ it was about 1.75 MB.
   are large, so only conditions measured side by side are compared.
 - **Channel survey:** a WiFi card in monitor mode, 8-20 s per channel: frames, beacons, airtime,
   and the share of time under long reservations (NAV).
+- **RF24:** sACN into a wired sACN-to-DMX node, into the RF24 transmitter; the receiver
+  polls its DMX buffer every 1 ms and prints each change of the faded slot with its millisecond
+  clock. "Gaps" counts breaks in the radio packets' sequence (a gap can span more than one packet);
+  "never shown" counts fade values.
 - **Range tests:** a test transmitter that steps through PHY rates on its own, carrying send
   time, rate and sequence in every packet, so the receiver can attribute every packet and every
   gap to a rate without a shared schedule.
