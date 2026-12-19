@@ -6,6 +6,7 @@
     tools/build_matrix.py -e neopixel-dmxnow -e candle-sacn
     tools/build_matrix.py --all           # every firmware env, including platformio_local.ini's
     tools/build_matrix.py --markdown      # table as Markdown
+    tools/build_matrix.py --flash-warn 90 # list envs above 90% of the app partition (default 97)
 
 The default list is platformio.ini's default_envs plus every env (from platformio.ini or
 platformio_local.ini) that sets `custom_matrix = yes`. Envs with `platform = native` hold the
@@ -124,6 +125,8 @@ def main() -> int:
     ap.add_argument("--all", action="store_true", help="all envs, not just default_envs")
     ap.add_argument("-j", "--jobs", type=int, default=2)
     ap.add_argument("--markdown", action="store_true")
+    ap.add_argument("--flash-warn", type=float, default=97, metavar="PERCENT",
+                    help="list envs whose firmware fills more than PERCENT of the app partition (default 97)")
     ap.add_argument("--log-dir", help=f"per-env logs go here (default {os.path.relpath(LOGDIR, ROOT)})")
     args = ap.parse_args()
 
@@ -168,6 +171,11 @@ def main() -> int:
             print("  ".join(str(c).ljust(w[i]) for i, c in enumerate(row[:-1])) + "  " + row[-1])
     npass = sum(r["ok"] for r in rows)
     print(f"\n{npass}/{len(rows)} passed, {len(rows) - npass} failed, wall time {total/60:.1f} min, {args.jobs} workers")
+    full = [(r["env"], 100 * r["flash"] / r["flash_max"]) for r in rows
+            if r["flash"] and r["flash_max"] and 100 * r["flash"] / r["flash_max"] > args.flash_warn]
+    if full:
+        print(f"Warning: above {args.flash_warn:g}% of the app partition: "
+              + ", ".join(f"{e} ({p:.1f}%)" for e, p in full))
     return 0 if npass == len(rows) else 1
 
 
