@@ -49,7 +49,7 @@ flowchart TD
 | Delay, p95 | ~1 ms | ~19 ms | ~10 ms (one gadget) to ~22 ms (five) | not measured |
 | Loss | 0 | 0-0.13% per gadget (0 with "Repeat Changes") | 0 with a dedicated access point | not measured |
 | Airtime | none | one broadcast for all gadgets | one copy per gadget | continuous carrier on ~1 MHz |
-| Gadget setup | universe, address | universe, WiFi channel, address | WiFi name and passphrase, universe, address | radio ID colour, address |
+| Gadget setup | universe, address | universe, address (the WiFi channel is found automatically) | WiFi name and passphrase, universe, address | radio ID colour, address |
 | Watch out for | a cable to every prop; needs DHCP | pick a quiet WiFi channel; external antenna for range | the access point needs "multicast to unicast"; a shared venue access point is untested | the transmitter picks its RF channel at power-up |
 
 Measurements and conditions: [RESULTS.md](../RESULTS.md). In short: wired is the floor; DMXNow
@@ -106,16 +106,15 @@ The transmitter firmware is part of the DMXNow library: `transmitter/DMXNow-Tran
 - **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter-olimex -t upload`, or
   `-e dmxnow-transmitter` for the Waveshare.
 
-The transmitter listens to sACN **universe 15** and sends DMXNow universe 15. (The universe is
-a setting in the firmware source, `UNIVERSE`; a Bluetooth setting for it is planned:
-[DMXNow#22](https://github.com/carstenkoester/DMXNow/issues/22).)
+The transmitter listens to one sACN universe and sends it as the same DMXNow universe: the
+**DMX Universe** setting below (default 1).
 
 ### Network
 
-Plug the transmitter into the lighting network. It gets its address by **DHCP** (it waits up to
-a minute); many consoles can act as the DHCP server (a static address is
-[planned](https://github.com/carstenkoester/DMXNow/issues/23)). sACN arrives as multicast, so the console
-only needs to output universe 15 on that network. A switch with spanning tree may take ~30 s
+Plug the transmitter into the lighting network. By default it gets its address by **DHCP** (it
+waits up to a minute); many consoles can act as the DHCP server. On a network without one, give
+it a static address with the **IP Address** and **Netmask** settings below. sACN arrives as
+multicast, so the console only needs to output the transmitter's universe on that network. A switch with spanning tree may take ~30 s
 after the link comes up before traffic flows.
 
 ### Transmitter settings (Bluetooth)
@@ -125,11 +124,14 @@ LightBlue) as **DMXNow-TX-xxxxxx**:
 
 | Setting | Values | Default | Notes |
 |---|---|---|---|
-| Wifi Channel | 1-13 | 11 | Pick a quiet channel (below); every gadget must use the same one |
+| DMX Universe | 1-63999 | 1 | The sACN universe it listens to, and the DMXNow universe it sends. Used from the next power-up |
+| Wifi Channel | 1-13 | 1 | Pick a quiet channel (below); gadgets find it by themselves (their Wifi Channel 0) |
 | PHY Rate Index | 0-27 | 3 | 3 = 802.11b 11 Mbps, the recommended rate. 0-2 (1, 2, 5.5 Mbps) for range. Avoid the OFDM rates (4 and up). |
 | Repeat Changes | 0/1 | 0 | 1 sends every change twice, 5 ms apart: recovers occasional lost packets, doubles the airtime during fades |
+| IP Address | text | empty | Empty: DHCP. Otherwise a static address such as `2.0.0.50`. Used from the next power-up |
+| Netmask | text | empty | With a static address, e.g. `255.0.0.0`; empty: the usual one for the address (255.0.0.0 for 10.x and 2.x) |
 
-A change applies immediately and is kept across power cycles.
+Channel, rate and Repeat Changes apply immediately; all settings are kept across power cycles.
 
 ### Choosing the WiFi channel
 
@@ -140,11 +142,13 @@ can delay a third of the packets by up to 30 ms ([RESULTS.md, section 2](../RESU
 
 ### The gadgets
 
-Each gadget needs three settings, made from a phone in the minute after it is switched on (see
+Each gadget needs two settings, made from a phone in the minute after it is switched on (see
 the [Paula Propmaker guide, step 6](paula-propmaker.md#6-set-it-up-from-your-phone)): **DMX
-Address**, **DMX Universe** (15) and **Wifi Channel** (the transmitter's). A gadget locks onto
-the first DMXNow transmitter it hears; with two transmitters on the same channel, switch the
-gadgets on after the right one is running.
+Address** and **DMX Universe** (the transmitter's). Its **Wifi Channel** is 0 by default: at
+every start-up it searches channels 1-13 (a few seconds) and locks onto the first transmitter
+that sends its universe. Set the transmitter's channel instead (1-13) to skip the search; then a
+gadget locks onto the first DMXNow transmitter it hears on that channel, so with two transmitters
+on one channel, switch the gadgets on after the right one is running.
 
 If a gadget hears nothing for 20 s, it goes dark and restarts, and searches again. The
 transmitter's keepalives (four a second) keep it locked while the console sends nothing new.
@@ -158,8 +162,8 @@ Each gadget joins a WiFi network and receives sACN like any other node.
 - Turn on **multicast to unicast** (sometimes "multicast enhancement" or "IGMP snooping with
   multicast-to-unicast conversion"). Without it, many access points deliver multicast only a few
   times a second ([RESULTS.md, section 7](../RESULTS.md#7-sacn-over-wifi)).
-- Gadget settings (Bluetooth): **Wifi SSID**, **Wifi Passphrase**, **DMX Universe** (any),
-  **DMX Address**.
+- Gadget settings (Bluetooth): **Wifi SSID**, **Wifi Passphrase** (it can be written, not read
+  back), **DMX Universe** (any), **DMX Address**.
 - The access point sends each gadget its own copy, so airtime grows with the number of gadgets.
   Five gadgets on a dedicated access point lost nothing; a busy venue access point was not
   tested.

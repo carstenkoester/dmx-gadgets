@@ -65,7 +65,8 @@ rainbow. If it does not, check the wiring and the two numbers before going furth
 ## 5. Put the gadget firmware on the board
 
 1. **File > Open**: `sketches/neopixel/neopixel.ino`.
-2. Near the top, set `LED_COUNT` to the number of LEDs on your strip.
+2. Near the top, set `LED_COUNT` to the number of LEDs on your strip. (It can also be changed
+   later from your phone, setting **LED Count**, without uploading again.)
 3. For a board other than the Sparkle Motion Mini: change `DMXGADGET_BOARD_SPARKLE_MOTION_MINI`
    further down to your board's name (`DMXGADGET_BOARD_SPARKLE_MOTION`,
    `DMXGADGET_BOARD_FEATHER_ESP32_V2`, `DMXGADGET_BOARD_XIAO_ESP32S3`, ...).
@@ -87,16 +88,19 @@ the same way; [sketches/README.md](../../sketches/README.md) says what each one 
 The gadget is configured over Bluetooth for **one minute after it is switched on** (longer while
 your phone stays connected). Then Bluetooth switches off for the show.
 
-You need from your lighting designer: the **DMX address**, the **universe** and the **WiFi
-channel** the DMXNow transmitter uses. (A new gadget starts with universe 1 and channel 1; the
-DMXNow transmitter starts with universe 15 and channel 11, so these always need setting; [to be fixed](https://github.com/carstenkoester/dmxGadget/issues/14).)
+You need from your lighting designer: the **DMX address** and the **universe** the DMXNow
+transmitter sends. A new gadget and a new transmitter both start with universe 1, and the gadget
+finds the transmitter's WiFi channel by itself (its **Wifi Channel** setting is 0, "search").
 
 1. Install a Bluetooth LE app: **nRF Connect** or **LightBlue** (iPhone and Android).
 2. Switch the gadget on (or press its reset button), and within a minute scan in the app. It
    shows up as **NeoNow-xxxxxx** (the sketch's name plus six characters that are different on
    every board).
-3. Connect. You will see one entry per setting, labelled **DMX Address**, **DMX Universe** and
-   **Wifi Channel**.
+3. Connect. You will see one entry per setting, labelled **DMX Address**, **DMX Universe**,
+   **Wifi Channel**, **LED Count** and **Status LED Brightness**. Usually only the address and
+   the universe need changing. **Wifi Channel**: 0 searches all channels at every start-up (a
+   few seconds); 1-13 fixes it, if your lighting designer asks for that. **Status LED
+   Brightness**: 0-100 %; 0 keeps the board's status LED dark, e.g. for a prop on a dark stage.
 4. Write the new value into each. The values are unsigned 32-bit numbers, lowest byte first:
    in nRF Connect choose the format **UINT32** and type the number. In an app that only takes
    bytes, send them lowest first (300 is `2C 01`). A value outside the allowed range is refused,
@@ -111,6 +115,8 @@ DMXNow transmitter starts with universe 15 and channel 11, so these always need 
 | steady blinking | searching for the transmitter (check universe and channel) |
 | slow "breathing" | receiving DMX |
 | fast blinking | was receiving, but nothing for more than 3.5 s; after 20 s the gadget restarts and searches again |
+| 2 blinks, pause, 2 blinks, then a restart | (RF24 gadgets) the nRF24L01 radio module does not respond: check its wiring |
+| dark | "Status LED Brightness" is 0 (or the board has no status LED) |
 
 With the board connected to the computer, **Tools > Serial Monitor** at 115200 baud shows a
 status line every five seconds: the settings in use, packets received, battery voltage.
@@ -119,7 +125,8 @@ status line every five seconds: the settings in use, packets received, battery v
 
 - **Upload fails / no port:** try another USB cable (some are charge-only) and another USB port.
 - **The strip stays dark in step 3:** wiring, `STRIP_PIN`, `STRIP_LEDS`, and the strip's power.
-- **The gadget keeps searching:** universe and WiFi channel must match the transmitter; ask your
-  lighting designer which ones the transmitter uses, and whether it is switched on.
+- **The gadget keeps searching:** the universe must match the transmitter's (and the WiFi channel
+  too, if it is not 0); ask your lighting designer which universe the transmitter sends, and
+  whether it is switched on.
 - **The phone app does not find the gadget:** the window is one minute after power-up; switch it
   off and on, and scan right away.
