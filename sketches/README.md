@@ -14,9 +14,9 @@ library.
 | `neopixel-rr` | a NeoPixel strip in N groups, one RGB colour (3 channels) per group, repeated along the strip | Sparkle Motion Mini |
 | `propmaker-rgb` | an RGB LED on the Adafruit PropMaker FeatherWing | HUZZAH32 + PropMaker |
 | `rgb` | an RGB LED | Sparkle Motion Mini |
+| `tinkerbell` | a NeoPixel strip: a dot of light flies from a start to an end position, or keeps bouncing around (start, end, bounce point, speed, colour) | HUZZAH32 + PropMaker |
 | `strip-test` | a NeoPixel strip: red, green, blue, white, rainbow; no DMX, no gadget libraries (hardware check) | Sparkle Motion Mini (pin is a setting) |
 | `capture` | nothing: captures raw nRF24L01 wireless-DMX packets for troubleshooting | any RF24 board |
-| `tinkerbell` | a NeoPixel strip from nRF24L01 wireless DMX, standalone (before the library existed) | HUZZAH32 + PropMaker |
 
 Each `<name>/<name>.ino` opens in the Arduino IDE as it is. At the top of each sketch, a short
 hook picks the protocol class (`DmxNowDmxGadget`, `sACNDmxGadget` or `rf24DmxGadget`) and the
