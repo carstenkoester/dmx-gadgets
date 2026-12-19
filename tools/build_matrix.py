@@ -4,11 +4,12 @@
     tools/build_matrix.py                 # all default_envs, 2 workers
     tools/build_matrix.py -j 3            # 3 workers
     tools/build_matrix.py -e neopixel-dmxnow -e candle-sacn
-    tools/build_matrix.py --all           # every env, including platformio_local.ini's
+    tools/build_matrix.py --all           # every firmware env, including platformio_local.ini's
     tools/build_matrix.py --markdown      # table as Markdown
 
 The default list is platformio.ini's default_envs plus every env (from platformio.ini or
-platformio_local.ini) that sets `custom_matrix = yes`.
+platformio_local.ini) that sets `custom_matrix = yes`. Envs with `platform = native` hold the
+unit tests (tools/native_tests.py) and are never part of the matrix.
 
 One log per env goes to logs/matrix/<env>.log (or --log-dir, or $DMX_MATRIX_LOG_DIR). For a failed env the table shows the
 first compiler/linker error. Exit status is non-zero if any env failed.
@@ -52,8 +53,10 @@ def read_config():
 
 
 def env_lists():
+    """(all firmware envs, default envs); native test envs are left out."""
     cp = read_config()
-    all_envs = [s[4:] for s in cp.sections() if s.startswith("env:")]
+    all_envs = [s[4:] for s in cp.sections()
+                if s.startswith("env:") and cp.get(s, "platform", fallback="").strip() != "native"]
     default = cp.get("platformio", "default_envs", fallback="")
     default_envs = [e.strip() for e in re.split(r"[,\n]", default) if e.strip()]
     default_envs += [e for e in all_envs if e not in default_envs
