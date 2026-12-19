@@ -10,3 +10,5 @@ platformio_local.ini
 logs/
 __pycache__/
 *.pyc
+# tools/arduino_cli_build.py build folders
+.arduino/
