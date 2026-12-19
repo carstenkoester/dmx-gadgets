@@ -36,8 +36,8 @@ Four ways to get DMX to a gadget, chosen when the firmware is built:
 | | DMXNow | sACN over WiFi | RF24 | Wired sACN |
 |---|---|---|---|---|
 | Transmitter | an ESP32 board with Ethernet running this project's transmitter firmware | any WiFi access point | an inexpensive commercial 2.4 GHz wireless DMX transmitter | none: the gadget is on the lighting network |
-| Delay (p95, measured) | ~19 ms | ~10-22 ms | not measured | ~1 ms |
-| Loss (measured) | 0-0.13% | 0 with a dedicated access point | not measured | 0 |
+| Delay (p95, measured) | ~19 ms | ~10-22 ms | ~46 ms (every slot refreshed every ~35 ms) | ~1 ms |
+| Loss (measured) | 0-0.13% | 0 with a dedicated access point | a sequence gap per ~260 radio packets; short steps can be skipped | 0 |
 | More gadgets | no extra airtime (one broadcast for all) | one copy per gadget | no extra airtime | one cable and switch port per gadget |
 | Gadget hardware | any supported ESP32 board | any supported ESP32 board | ESP32 + nRF24L01 module | an ESP32 board with Ethernet (Olimex ESP32-POE-ISO, which can be powered over PoE; Waveshare ESP32-S3-ETH) |
 
