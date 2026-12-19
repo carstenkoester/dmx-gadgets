@@ -49,6 +49,7 @@ struct dmxData {
 unsigned int num_cells = 0;
 
 void setup() {
+  gadget.maxLedCount = 0;   // the cell map is per pixel: no "LED Count" setting
   gadget.setup();
   gadget.config.advertise();
 
