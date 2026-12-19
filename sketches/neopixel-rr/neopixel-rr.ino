@@ -34,7 +34,7 @@ struct dmxData {
   uint8_t blue;
 };
 // One RGB group per 3 DMX channels: at most 170 groups fit in a universe.
-#define MAX_GROUPS  ((LED_COUNT) < 170 ? (LED_COUNT) : 170)
+#define MAX_GROUPS  170
 BLEUIntConfigItem numGroups("LED Groups", 4, 1, MAX_GROUPS);
 
 void setup() {
@@ -53,7 +53,7 @@ void loop() {
   gadget.loop();
   gadget.getValues(address, num_groups * sizeof(dmxData), &dmx_data);
 
-  for(unsigned int i=0; i<LED_COUNT; i++) {
+  for(unsigned int i=0; i<gadget.strip.numPixels(); i++) {   // "LED Count" setting
     gadget.strip.setPixelColor(i, dmx_data[i % num_groups].red, dmx_data[i % num_groups].green, dmx_data[i % num_groups].blue);
   }
   gadget.strip.show();
