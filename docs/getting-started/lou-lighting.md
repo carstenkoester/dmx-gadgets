@@ -70,8 +70,8 @@ other sACN node. No radio is involved.
   `sACNDmxGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
   `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`. Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
   the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM.
-  On the Olimex the NeoPixel sketch fills 99% of the default app partition; if a larger sketch
-  does not fit, choose the **Huge APP** partition scheme (which gives up over-the-air updates).
+  On the Olimex choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**: with
+  the default scheme the NeoPixel sketch fills 99% of the app partition.
 - **Network:** the gadget gets its address by DHCP and waits until it has one. As with the
   DMXNow transmitter, a switch with spanning tree may take ~30 s after the link comes up.
 - **Gadget settings** (Bluetooth): **DMX Universe** (any) and **DMX Address**. The WiFi settings
