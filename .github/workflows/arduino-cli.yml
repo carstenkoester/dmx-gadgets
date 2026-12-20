@@ -1,0 +1,63 @@
+# Builds the sketches and library examples with the Arduino CLI, the way an Arduino IDE user
+# builds them (tools/arduino_cli_build.py, targets and profiles in tools/arduino_cli.json).
+#   pinned  the core and library versions platformio.ini uses: must pass.
+#   latest  the newest core and libraries, as a new Arduino IDE user gets them: reported, but a
+#           failure does not fail the run. The weekly run picks up new core and library releases.
+name: Arduino CLI build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.profile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    continue-on-error: ${{ matrix.profile == 'latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pinned, latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.1
+
+      - name: Cache downloaded cores and libraries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/dmx-gadgets/arduino-cli/downloads
+          key: arduino-cli-downloads-${{ matrix.profile }}-${{ hashFiles('tools/arduino_cli.json') }}
+          restore-keys: arduino-cli-downloads-${{ matrix.profile }}-
+
+      - name: Install core and libraries
+        run: python3 tools/arduino_cli_build.py --profile ${{ matrix.profile }} --setup-only
+
+      - name: Build
+        run: |
+          set -o pipefail
+          python3 tools/arduino_cli_build.py --profile ${{ matrix.profile }} --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arduino-cli-logs-${{ matrix.profile }}
+          path: logs/arduino-cli/
+          if-no-files-found: ignore
