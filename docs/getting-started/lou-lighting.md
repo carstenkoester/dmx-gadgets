@@ -96,13 +96,13 @@ packets through four walls in the range tests ([RESULTS.md, section 4](../RESULT
 
 ### Firmware
 
-The transmitter firmware is part of the DMXNow library: `transmitter/DMXNow-Transmitter.ino`.
+The transmitter firmware is part of the DMXNow library: `DMXNow-Transmitter/DMXNow-Transmitter.ino`.
 
 - **Arduino IDE:** install the libraries as in the [Paula Propmaker guide](paula-propmaker.md#4-install-the-libraries-for-the-gadget-firmware)
   (DMXNow, BLEConfig, sACN and NimBLE-Arduino are the ones it needs; for the Waveshare also
-  **Ethernet**). Open `DMXNow-Transmitter.ino` from the DMXNow library folder. Board:
-  **OLIMEX ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB CDC on boot
-  enabled, 16 MB flash and OPI PSRAM. Upload.
+  **Ethernet**). Open `DMXNow-Transmitter/DMXNow-Transmitter.ino` from the DMXNow library
+  folder. Board: **OLIMEX ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB
+  CDC on boot enabled, 16 MB flash and OPI PSRAM. Upload.
 - **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter-olimex -t upload`, or
   `-e dmxnow-transmitter` for the Waveshare.
 
