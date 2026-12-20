@@ -144,12 +144,15 @@ def build(cfg, conf, profile, target, logdir, jobs):
     t0 = time.monotonic()
     p = cli(conf, *cmd)
     dt = time.monotonic() - t0
-    try:
-        res = json.loads(p.stdout)
-    except json.JSONDecodeError:
-        res = {}
+    res = {}
+    for stream in (p.stdout, p.stderr):  # the JSON result is on stderr when the CLI itself fails
+        try:
+            res = json.loads(stream)
+            break
+        except json.JSONDecodeError:
+            pass
     log = (f"$ arduino-cli {' '.join(cmd)}\n\n" + res.get("compiler_out", "") + res.get("compiler_err", "")
-           + (p.stdout if not res else "") + p.stderr + (res.get("error", "") or ""))
+           + (p.stdout + p.stderr if not res else "") + (res.get("error", "") or ""))
     used = (res.get("builder_result") or {}).get("used_libraries") or []
     if used:
         log += "\nLibraries used (library discovery):\n" + "".join(
