@@ -12,6 +12,7 @@ pio run -e neopixel-dmxnow                  # one sketch, one protocol
 pio run -e neopixel-dmxnow -t upload        # flash it (port auto-detected)
 tools/build_matrix.py -j 2                  # everything, with a pass/fail table
 tools/native_tests.py                       # the libraries' unit tests (host, ASan/UBSan)
+tools/arduino_cli_build.py --setup          # the same sketches with the Arduino CLI (see below)
 ```
 
 - Platform: [pioarduino](https://github.com/pioarduino/platform-espressif32), pinned to the
@@ -21,7 +22,13 @@ tools/native_tests.py                       # the libraries' unit tests (host, A
 - Serial ports, your own boards and upload guards go in `platformio_local.ini` (not in git;
   start from `platformio_local.ini.example`). An env there with `custom_matrix = yes` joins the
   matrix; `custom_sketch` can point at a sketch folder outside this repository.
-- Every sketch folder still opens in the Arduino IDE.
+- Every sketch folder still opens in the Arduino IDE. `tools/arduino_cli_build.py` checks that:
+  it builds the sketches and library examples with the Arduino CLI on the Arduino board entries,
+  with the libraries as a ZIP install gives them. Profile `pinned` uses the core and library
+  versions above, `--profile latest` the newest ones. It runs in GitHub Actions on every pull
+  request; locally it needs [`arduino-cli`](https://arduino.github.io/arduino-cli/latest/installation/)
+  on the PATH and keeps its cores and libraries in `~/.cache/dmx-gadgets/arduino-cli` (or
+  `$DMX_ARDUINO_CLI_DIR`), apart from any Arduino IDE installation.
 
 ## The libraries
 
