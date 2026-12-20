@@ -70,7 +70,10 @@ rainbow. If it does not, check the wiring and the two numbers before going furth
 3. For a board other than the Sparkle Motion Mini: change `DMXGADGET_BOARD_SPARKLE_MOTION_MINI`
    further down to your board's name (`DMXGADGET_BOARD_SPARKLE_MOTION`,
    `DMXGADGET_BOARD_FEATHER_ESP32_V2`, `DMXGADGET_BOARD_XIAO_ESP32S3`, ...).
-4. Click **Upload**.
+4. **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**. This gives the firmware
+   room to grow (the default leaves 1.2 MB, and a gadget is about that size). If your board's
+   menu does not offer it (Feather ESP32 V2, XIAO ESP32S3), keep the default.
+5. Click **Upload**.
 
 This sketch uses five DMX channels, starting at the gadget's DMX address:
 
@@ -124,6 +127,8 @@ status line every five seconds: the settings in use, packets received, battery v
 ## When something does not work
 
 - **Upload fails / no port:** try another USB cable (some are charge-only) and another USB port.
+- **"Sketch too big":** choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**
+  (step 5).
 - **The strip stays dark in step 3:** wiring, `STRIP_PIN`, `STRIP_LEDS`, and the strip's power.
 - **The gadget keeps searching:** the universe must match the transmitter's (and the WiFi channel
   too, if it is not 0); ask your lighting designer which universe the transmitter sends, and

@@ -85,7 +85,11 @@ void loop() {
   bring up Ethernet; their `_NO_ETHERNET` twins use WiFi on the same hardware.
 - nRF24L01: CE GPIO 25, CSN GPIO 4, default SPI. A FeatherWing adapter PCB is in
   WirelessDMXReceiver's `pcb/`.
-- Flash: a gadget is ~1.2 MB and fits the default partition table (2 x 1.25 MB app, OTA-ready).
+- Flash: a gadget is ~1.1-1.3 MB. The 4 MB boards use the Minimal SPIFFS table (2 x 1.9 MB app,
+  OTA kept; Arduino IDE: Tools > Partition Scheme, as the guides say; `board_build.partitions` in
+  `platformio.ini`). The default table (2 x 1.25 MB) still fits every sketch here, with little
+  room. A `partitions.csv` in a sketch folder would not help Arduino IDE users: the IDE's size
+  limit comes from the menu, not from the file.
 
 ## Numbers
 
