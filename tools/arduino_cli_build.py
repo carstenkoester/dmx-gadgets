@@ -5,13 +5,15 @@
     tools/arduino_cli_build.py                         # build every target, pinned profile
     tools/arduino_cli_build.py --profile latest --setup
     tools/arduino_cli_build.py --profile latest        # newest core and libraries
+    tools/arduino_cli_build.py --profile core3 --setup # Arduino core 3.3
     tools/arduino_cli_build.py -t neopixel -t candle   # some targets only
     tools/arduino_cli_build.py --markdown              # table as Markdown
 
 Targets and profiles are in tools/arduino_cli.json: each target is a sketch folder on the Arduino
 board entry (FQBN) its default board is written for, with the board menu options the getting-started
 guides name. Profiles:
-  pinned  the core and library versions PlatformIO uses (platformio.ini [esp32]); must pass.
+  pinned  the core and library versions PlatformIO uses (platformio.ini [esp32]: core 4.0); must pass.
+  core3   Arduino core 3.3 (platformio-core3.ini), still supported, same libraries; must pass.
   latest  the newest core and libraries, as a new Arduino IDE user gets them today.
 
 What it checks that the PlatformIO matrix does not: the Arduino builder (.ino preprocessing,

@@ -7,12 +7,14 @@
     tools/build_matrix.py --all           # every firmware env, including platformio_local.ini's
     tools/build_matrix.py --markdown      # table as Markdown
     tools/build_matrix.py --flash-warn 90 # list envs above 90% of the app partition (default 97)
+    tools/build_matrix.py -c platformio-core3.ini   # the same envs on Arduino core 3.3
 
 The default list is platformio.ini's default_envs plus every env (from platformio.ini or
 platformio_local.ini) that sets `custom_matrix = yes`. Envs with `platform = native` hold the
 unit tests (tools/native_tests.py) and are never part of the matrix.
 
-One log per env goes to logs/matrix/<env>.log (or --log-dir, or $DMX_MATRIX_LOG_DIR). For a failed env the table shows the
+One log per env goes to logs/matrix/<env>.log (logs/matrix-core3/ with -c platformio-core3.ini; or
+--log-dir, or $DMX_MATRIX_LOG_DIR). For a failed env the table shows the
 first compiler/linker error. Exit status is non-zero if any env failed.
 
 Parallel envs are safe: each has its own .pio/build/<env> and .pio/libdeps/<env>, and
@@ -41,15 +43,24 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGDIR = os.environ.get("DMX_MATRIX_LOG_DIR") or os.path.join(ROOT, "logs", "matrix")
+PROJECT_CONF = "platformio.ini"  # -c: another entry config, e.g. platformio-core3.ini
 
 
 def read_config():
-    """platformio.ini plus its extra_configs (read in that order, like PlatformIO)."""
+    """PROJECT_CONF plus its extra_configs, recursively and in PlatformIO's order."""
     cp = configparser.ConfigParser(interpolation=None, strict=False)
-    main = os.path.join(ROOT, "platformio.ini")
-    cp.read(main)
-    extra = cp.get("platformio", "extra_configs", fallback="")
-    cp.read([os.path.join(ROOT, f.strip()) for f in re.split(r"[,\n]", extra) if f.strip()])
+    parsed = []
+
+    def read(path):
+        if path in parsed:
+            return
+        parsed.append(path)
+        cp.read(path)
+        extra = cp.get("platformio", "extra_configs", fallback="")
+        for f in [f.strip() for f in re.split(r"[,\n]", extra) if f.strip()]:
+            read(os.path.join(ROOT, f))
+
+    read(os.path.join(ROOT, PROJECT_CONF))
     return cp
 
 
@@ -100,7 +111,7 @@ def first_error(log: str) -> str:
 def build(env: str):
     with SKETCH_LOCKS[SKETCH_OF.get(env, "")]:
         t0 = time.monotonic()
-        p = subprocess.run(["pio", "run", "-e", env], cwd=ROOT, capture_output=True, text=True)
+        p = subprocess.run(["pio", "run", "-c", PROJECT_CONF, "-e", env], cwd=ROOT, capture_output=True, text=True)
         dt = time.monotonic() - t0
     log = p.stdout + p.stderr
     with open(os.path.join(LOGDIR, f"{env}.log"), "w") as f:
@@ -119,7 +130,7 @@ def build(env: str):
 
 
 def main() -> int:
-    global LOGDIR
+    global LOGDIR, PROJECT_CONF
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-e", "--env", action="append", help="env to build (repeatable)")
     ap.add_argument("--all", action="store_true", help="all envs, not just default_envs")
@@ -128,7 +139,16 @@ def main() -> int:
     ap.add_argument("--flash-warn", type=float, default=97, metavar="PERCENT",
                     help="list envs whose firmware fills more than PERCENT of the app partition (default 97)")
     ap.add_argument("--log-dir", help=f"per-env logs go here (default {os.path.relpath(LOGDIR, ROOT)})")
+    ap.add_argument("-c", "--project-conf", default=PROJECT_CONF, metavar="FILE",
+                    help="entry config, relative to the project (default platformio.ini; "
+                         "platformio-core3.ini builds on Arduino core 3.3)")
     args = ap.parse_args()
+    PROJECT_CONF = args.project_conf
+    if not os.path.isfile(os.path.join(ROOT, PROJECT_CONF)):
+        print(f"no such config: {PROJECT_CONF}", file=sys.stderr)
+        return 2
+    if PROJECT_CONF != "platformio.ini" and not os.environ.get("DMX_MATRIX_LOG_DIR"):
+        LOGDIR += "-" + os.path.splitext(PROJECT_CONF)[0].replace("platformio-", "")
 
     all_envs, default_envs = env_lists()
     envs = args.env or (all_envs if args.all else default_envs)

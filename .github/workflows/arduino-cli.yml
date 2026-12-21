@@ -1,6 +1,7 @@
 # Builds the sketches and library examples with the Arduino CLI, the way an Arduino IDE user
 # builds them (tools/arduino_cli_build.py, targets and profiles in tools/arduino_cli.json).
-#   pinned  the core and library versions platformio.ini uses: must pass.
+#   pinned  the core and library versions platformio.ini uses (core 4.0): must pass.
+#   core3   Arduino core 3.3 with the same libraries (still supported): must pass.
 #   latest  the newest core and libraries, as a new Arduino IDE user gets them: reported, but a
 #           failure does not fail the run. The weekly run picks up new core and library releases.
 name: Arduino CLI build
@@ -29,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [pinned, latest]
+        profile: [pinned, core3, latest]
     steps:
       - uses: actions/checkout@v4
         with:
