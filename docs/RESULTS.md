@@ -235,7 +235,7 @@ Also checked on 4.0:
 - **Bluetooth:** configuration works as on 3.3.13.
 - **Watchdog:** a wired sACN gadget without a source restarts after 20 s, as on 3.3.13.
 - **Soak:** 15 minutes on one receiver without a restart.
-- **Size:** the firmware is 3-4 points of the app partition larger.
+- **Size:** the firmware is about 25-50 KiB larger (2-4% of the image).
 
 **Moving a board from 3.x to 4.0:** core 4.0 may print `E esp_core_dump_flash: Core dump data
 check failed` at boot, if the board's core dump partition holds old data. It is harmless. To
