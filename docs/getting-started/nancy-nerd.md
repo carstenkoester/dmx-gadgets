@@ -16,7 +16,10 @@ tools/arduino_cli_build.py --setup          # the same sketches with the Arduino
 ```
 
 - Platform: [pioarduino](https://github.com/pioarduino/platform-espressif32), pinned to the
-  Arduino ESP32 core 3.3.13 (ESP-IDF 5.5.6). Core 3.3 or later is required (ESP-NOW v2 frames).
+  Arduino ESP32 core 4.0.0 (ESP-IDF 6.1.1). Core 3.3 or later is required (ESP-NOW v2 frames),
+  and core 3.3 stays supported: `pio run -c platformio-core3.ini ...` and
+  `tools/build_matrix.py -c platformio-core3.ini` build the same envs on core 3.3.13 (into
+  `.pio/build-core3`).
 - Envs are `<sketch>-<dmxnow|sacn|rf24>`: every sketch builds with every protocol. The matrix
   targets the Sparkle Motion Mini; sketches written for other boards are compile-only there.
 - Serial ports, your own boards and upload guards go in `platformio_local.ini` (not in git;
@@ -25,7 +28,8 @@ tools/arduino_cli_build.py --setup          # the same sketches with the Arduino
 - Every sketch folder still opens in the Arduino IDE. `tools/arduino_cli_build.py` checks that:
   it builds the sketches and library examples with the Arduino CLI on the Arduino board entries,
   with the libraries as a ZIP install gives them. Profile `pinned` uses the core and library
-  versions above, `--profile latest` the newest ones. It runs in GitHub Actions on every pull
+  versions above, `--profile core3` core 3.3.13 with the same libraries, `--profile latest` the
+  newest ones. It runs in GitHub Actions on every pull
   request; locally it needs [`arduino-cli`](https://arduino.github.io/arduino-cli/latest/installation/)
   on the PATH and keeps its cores and libraries in `~/.cache/dmx-gadgets/arduino-cli` (or
   `$DMX_ARDUINO_CLI_DIR`), apart from any Arduino IDE installation.

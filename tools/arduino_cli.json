@@ -12,12 +12,25 @@
   "project_libraries": ["libs/BLEConfig", "libs/DMXNow", "libs/WirelessDMXReceiver", "libs/dmxGadget"],
   "profiles": {
     "pinned": {
-      "_comment": "What PlatformIO builds with (platformio.ini [esp32]); must pass.",
+      "_comment": "What PlatformIO builds with (platformio.ini [esp32]): Arduino core 4.0; must pass.",
+      "core": "esp32:esp32@4.0.0",
+      "libraries": [
+        "Adafruit NeoPixel@1.16.0",
+        "Battery_18650_Stats@1.0.0",
+        "RF24@1.6.2",
+        "RingBuffer@1.0.5",
+        "sACN@1.1.0",
+        "NimBLE-Arduino@2.6.0",
+        "Ethernet@2.0.2"
+      ]
+    },
+    "core3": {
+      "_comment": "Arduino core 3.3 (platformio-core3.ini), still supported; same libraries as pinned; must pass.",
       "core": "esp32:esp32@3.3.13",
       "libraries": [
-        "Adafruit NeoPixel@1.12.5",
+        "Adafruit NeoPixel@1.16.0",
         "Battery_18650_Stats@1.0.0",
-        "RF24@1.4.11",
+        "RF24@1.6.2",
         "RingBuffer@1.0.5",
         "sACN@1.1.0",
         "NimBLE-Arduino@2.6.0",
