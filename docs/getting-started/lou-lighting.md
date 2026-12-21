@@ -70,8 +70,9 @@ other sACN node. No radio is involved.
   `sACNDmxGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
   `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`. Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
   the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM.
-  On the Olimex choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**: with
-  the default scheme the NeoPixel sketch fills 99% of the app partition.
+  On both boards choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**: with
+  the Olimex's default scheme the NeoPixel sketch fills 99% of the app partition, and the
+  Waveshare's default is a 4 MB layout (1.2 MB app) despite its 16 MB flash.
 - **Network:** the gadget gets its address by DHCP and waits until it has one. As with the
   DMXNow transmitter, a switch with spanning tree may take ~30 s after the link comes up.
 - **Gadget settings** (Bluetooth): **DMX Universe** (any) and **DMX Address**. The WiFi settings
@@ -102,7 +103,9 @@ The transmitter firmware is part of the DMXNow library: `DMXNow-Transmitter/DMXN
   (DMXNow, BLEConfig, sACN and NimBLE-Arduino are the ones it needs; for the Waveshare also
   **Ethernet**). Open `DMXNow-Transmitter/DMXNow-Transmitter.ino` from the DMXNow library
   folder. Board: **OLIMEX ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB
-  CDC on boot enabled, 16 MB flash and OPI PSRAM. Upload.
+  CDC on boot enabled, 16 MB flash and OPI PSRAM. On both boards choose **Tools > Partition
+  Scheme > Minimal SPIFFS (1.9MB APP with OTA)** (with the default scheme the transmitter fills
+  over 95% of the app partition on the Olimex). Upload.
 - **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter-olimex -t upload`, or
   `-e dmxnow-transmitter` for the Waveshare.
 
