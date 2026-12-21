@@ -201,9 +201,27 @@ sketch that needs less can update more often.
 
 ## 9. Firmware size
 
-With BLEConfig on NimBLE, a gadget is about 1.2 MB and fits the default partition table (two
-1.25 MB app partitions, room for over-the-air updates). With the Arduino core's Bluedroid stack
-it was about 1.75 MB.
+Built with core 3.3.13 and BLEConfig on NimBLE:
+
+| Firmware | Size | Share of a Minimal SPIFFS app partition (1,920 KiB) |
+|---|---|---|
+| Gadget with RF24 | ~775 KiB | 40% |
+| Gadget with DMXNow | ~1,120 KiB | 58% |
+| Gadget with sACN over WiFi | ~1,220 KiB | 63-64% |
+| DMXNow transmitter (Olimex ESP32-POE-ISO) | ~1,240 KiB | 65% |
+
+Core 4.0 adds about 25-50 KiB.
+
+**Partition table.** The 4 MB boards use "Minimal SPIFFS": two 1,920 KiB app partitions (two,
+so that over-the-air updates remain possible) and 128 KiB of SPIFFS, which nothing here uses.
+The getting-started guides have Arduino IDE users select it (Tools > Partition Scheme), and
+`platformio.ini` does the same. The default table of these boards has two 1,280 KiB app
+partitions: everything still fits, but an sACN gadget or the transmitter fills 95-98% of it,
+with no room to grow. Boards with 8 or 16 MB of flash have larger app partitions in their
+default tables.
+
+**BLE stack.** With the Arduino core's Bluedroid stack instead of NimBLE, a gadget was about
+1.75 MB, too large for the default table:
 
 | Firmware | Bluedroid | NimBLE |
 |---|---|---|
