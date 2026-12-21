@@ -20,12 +20,13 @@ or an audience full of phones), and every venue's 2.4 GHz band is different.
 7. [sACN over WiFi](#7-sacn-over-wifi)
 8. [Delay inside the sketch](#8-delay-inside-the-sketch)
 9. [Firmware size](#9-firmware-size)
-10. [Method](#10-method)
+10. [Arduino ESP32 core 4.0](#10-arduino-esp32-core-40)
+11. [Method](#11-method)
 
 ## 1. Summary: the three wireless paths compared
 
 sACN from a computer at 40 packets/s, one universe. "Delay" is the delay above the fastest
-packets of a run (see [Method](#10-method)); the fastest packets themselves take about 1 ms.
+packets of a run (see [Method](#11-method)); the fastest packets themselves take about 1 ms.
 
 | Path | Receivers | Lost | Delay p95 | Delay max |
 |---|---|---|---|---|
@@ -209,7 +210,46 @@ it was about 1.75 MB.
 | DMXNow receiver (diagnostic build) | ~1,760 KiB | 1,218 KiB |
 | DMXNow transmitter (Olimex) | 1,747 KiB | 1,236 KiB |
 
-## 10. Method
+## 10. Arduino ESP32 core 4.0
+
+Core 4.0.0 compared with 3.3.13 on the same hardware (issue #15). The 4.0 firmware was built
+and uploaded with the Arduino CLI, the way the Arduino IDE does it (Adafruit NeoPixel 1.16.0,
+RF24 1.6.2, the other libraries as pinned). The 3.3.13 firmware was built with PlatformIO from
+the same sources. The runs alternated between the cores, or swapped them between receivers, so
+the changing radio conditions affect both alike.
+
+**Result: no functional or measurable difference.**
+
+| Test | 3.3.13 | 4.0 |
+|---|---|---|
+| DMXNow, 4 receivers, cores swapped between runs (4 runs) | delay median 12.1 ms, p95 31.8 ms; 2 of 6,433 packets lost | 12.1 ms, 31.6 ms; 2 of 6,432 |
+| DMXNow transmitter on 3.3.13 or 4.0 (8 runs, alternating) | delay p95 27.6-29.7 ms per run; 1 of 12,865 lost | p95 25.9-32.5 ms per run; 0 of 12,864 |
+| Wired sACN (4 runs, alternating) | 0 lost; delay p95 1.9 ms | 0 lost; p95 1.8 ms |
+| RF24 (pair of runs without interference) | delay median 32.7 ms, p95 52.9 ms | 32.6 ms, 52.5 ms |
+
+The transmitter's spread from run to run is larger than the difference between the cores.
+
+Also checked on 4.0:
+- **Stored settings:** every board kept them (address, universe, WiFi channel, transmitter
+  settings).
+- **Bluetooth:** configuration works as on 3.3.13.
+- **Watchdog:** a wired sACN gadget without a source restarts after 20 s, as on 3.3.13.
+- **Soak:** 15 minutes on one receiver without a restart.
+- **Size:** the firmware is 3-4 points of the app partition larger.
+
+**Moving a board from 3.x to 4.0:** core 4.0 may print `E esp_core_dump_flash: Core dump data
+check failed` at boot, if the board's core dump partition holds old data. It is harmless. To
+clear it, erase the flash once ("Erase All Flash Before Sketch Upload" in the Arduino IDE).
+That also erases the stored settings.
+
+**Uploading with the Arduino CLI:** `arduino-cli upload -p` needs the device name
+(`/dev/ttyACM0`, `/dev/ttyUSB0`, `COM3`). With a `/dev/serial/by-id/...` link the upload waits
+for that port and never finishes.
+
+Not tested on 4.0 yet: sACN over WiFi, outputs (NeoPixel strips, PropMaker), battery reading,
+and soaks longer than 15 minutes.
+
+## 11. Method
 
 - **Sender:** sACN from a Linux computer at 40 packets/s, universe 15, either constant values
   or 10-12 s fades. Most runs put a 16-bit counter into the last two slots, so that every packet
