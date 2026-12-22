@@ -8,6 +8,7 @@
     tools/build_matrix.py --markdown      # table as Markdown
     tools/build_matrix.py --flash-warn 90 # list envs above 90% of the app partition (default 97)
     tools/build_matrix.py -c platformio-core3.ini   # the same envs on Arduino core 3.3
+    tools/build_matrix.py --prune         # delete each env's build folder once it has built
 
 The default list is platformio.ini's default_envs plus every env (from platformio.ini or
 platformio_local.ini) that sets `custom_matrix = yes`. Envs with `platform = native` hold the
@@ -26,6 +27,10 @@ the queue is interleaved so the workers usually build different sketches.
 On a slow 4-core box PlatformIO's single-threaded dependency scan dominates once ccache
 is warm, so 2 workers help.
 
+Each built env keeps its build folder (.pio/build/<env>, tens of MB; .pio/build-core3/<env> with
+-c platformio-core3.ini). --prune deletes it after a successful build, for small disks: the next
+build of that env starts over, from ccache if it is set up.
+
 Do not edit platformio.ini while a matrix runs: PlatformIO deletes .pio/build when the
 project config checksum changes, which breaks the envs that are building at that moment
 ("opening dependency file ... .d: No such file or directory", ".sconsign*.tmp").
@@ -34,6 +39,7 @@ import argparse
 import configparser
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -44,6 +50,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOGDIR = os.environ.get("DMX_MATRIX_LOG_DIR") or os.path.join(ROOT, "logs", "matrix")
 PROJECT_CONF = "platformio.ini"  # -c: another entry config, e.g. platformio-core3.ini
+PRUNE_DIR = None  # --prune: the project's build_dir; each env's folder in it goes after a good build
 
 
 def read_config():
@@ -118,7 +125,7 @@ def build(env: str):
         f.write(log)
     flash = re.search(r"Flash: .*?\(used (\d+) bytes from (\d+) bytes\)", log)
     ram = re.search(r"RAM: .*?\(used (\d+) bytes from (\d+) bytes\)", log)
-    return {
+    result = {
         "env": env,
         "ok": p.returncode == 0,
         "secs": dt,
@@ -127,10 +134,13 @@ def build(env: str):
         "ram": int(ram.group(1)) if ram else None,
         "error": "" if p.returncode == 0 else first_error(log),
     }
+    if PRUNE_DIR and p.returncode == 0:
+        shutil.rmtree(os.path.join(PRUNE_DIR, env), ignore_errors=True)
+    return result
 
 
 def main() -> int:
-    global LOGDIR, PROJECT_CONF
+    global LOGDIR, PROJECT_CONF, PRUNE_DIR
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-e", "--env", action="append", help="env to build (repeatable)")
     ap.add_argument("--all", action="store_true", help="all envs, not just default_envs")
@@ -142,6 +152,8 @@ def main() -> int:
     ap.add_argument("-c", "--project-conf", default=PROJECT_CONF, metavar="FILE",
                     help="entry config, relative to the project (default platformio.ini; "
                          "platformio-core3.ini builds on Arduino core 3.3)")
+    ap.add_argument("--prune", action="store_true",
+                    help="delete each env's build folder after a successful build (saves disk space)")
     args = ap.parse_args()
     PROJECT_CONF = args.project_conf
     if not os.path.isfile(os.path.join(ROOT, PROJECT_CONF)):
@@ -151,6 +163,8 @@ def main() -> int:
         LOGDIR += "-" + os.path.splitext(PROJECT_CONF)[0].replace("platformio-", "")
 
     all_envs, default_envs = env_lists()
+    if args.prune:
+        PRUNE_DIR = os.path.join(ROOT, read_config().get("platformio", "build_dir", fallback=".pio/build"))
     envs = args.env or (all_envs if args.all else default_envs)
     unknown = [e for e in envs if e not in all_envs]
     if unknown:
