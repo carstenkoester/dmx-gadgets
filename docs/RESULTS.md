@@ -54,7 +54,7 @@ packets of a run (see [Method](#11-method)); the fastest packets themselves take
   be skipped: in 10 s fades at 40 packets/s, 22% of the steps that lasted 25 ms never showed,
   1.3% of those that lasted 50 ms. Fades arrive as steps about 35 ms apart; chases or strobes
   faster than ~15 Hz can drop steps. Measured with one transmitter model, 4 runs of 3 fades
-  (section 10).
+  (section 11).
 
 ## 2. DMXNow: WiFi channel
 
@@ -79,8 +79,8 @@ Same transmitter, same rate (802.11b 11 Mbps), 3 x 400 packets per channel:
 | 9 (quiet) | 0.08% | 9-12 ms | 18-25% |
 | 11 (reservations) | 0.6% | 26-30 ms | 38% |
 
-The transmitter's channel is a Bluetooth setting and changes immediately; receivers are set to
-the same channel over Bluetooth.
+The transmitter's channel is a Bluetooth setting and changes immediately. Receivers find it by
+themselves when they start (their default), or can be set to a fixed channel over Bluetooth.
 
 ## 3. DMXNow: PHY rate
 

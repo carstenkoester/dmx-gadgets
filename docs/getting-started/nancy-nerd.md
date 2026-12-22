@@ -76,7 +76,8 @@ void loop() {
 
 - Include only the header of the protocol you use: then only that protocol's libraries are
   needed. `dmxGadget.h` includes all three.
-- `gadget.loop()` feeds the watchdog and prints a status line every 5 s; call it every loop.
+- `gadget.loop()` runs the status LED, closes the Bluetooth window and prints a status line every
+  5 s; call it every loop. The watchdog is fed by received DMX, not by the sketch.
 - Reads outside the universe return 0. The DMX buffer is written from the receive callback on
   the other core.
 

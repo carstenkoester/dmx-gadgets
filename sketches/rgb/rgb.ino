@@ -2,7 +2,6 @@
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
 #include <dmxGadget.h>
-#include "esp_wifi.h"
 
 /*
  * Compile-time configurables
