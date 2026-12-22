@@ -8,6 +8,7 @@
     tools/arduino_cli_build.py --profile core3 --setup # Arduino core 3.3
     tools/arduino_cli_build.py -t neopixel -t candle   # some targets only
     tools/arduino_cli_build.py --markdown              # table as Markdown
+    tools/arduino_cli_build.py --prune                 # delete each build folder once it has built
 
 Targets and profiles are in tools/arduino_cli.json: each target is a sketch folder on the Arduino
 board entry (FQBN) its default board is written for, with the board menu options the getting-started
@@ -25,7 +26,8 @@ versions an IDE user installs. The four libraries of this project come from libs
 Each profile has its own Arduino CLI data and sketchbook directories under $DMX_ARDUINO_CLI_DIR
 (default ~/.cache/dmx-gadgets/arduino-cli/<profile>), shared by all checkouts and worktrees; an
 existing Arduino IDE installation is neither used nor changed. Downloads are shared between
-profiles. Build folders: .arduino/build/<profile>/<target> (incremental across runs).
+profiles. Build folders: .arduino/build/<profile>/<target> (incremental across runs; --prune deletes
+each one after a successful build, for small disks).
 Logs: logs/arduino-cli/<profile>/<target>.log (or --log-dir).
 
 Targets build one after another (the Arduino CLI uses all cores for one sketch; --jobs limits
@@ -131,7 +133,7 @@ def first_error(log: str) -> str:
     return "(no error line found; see log)"
 
 
-def build(cfg, conf, profile, target, logdir, jobs):
+def build(cfg, conf, profile, target, logdir, jobs, prune=False):
     name = target["name"]
     if target.get("skip"):
         return {"name": name, "result": "SKIP", "secs": 0, "flash": None, "flash_max": None,
@@ -162,6 +164,8 @@ def build(cfg, conf, profile, target, logdir, jobs):
     with open(os.path.join(logdir, f"{name}.log"), "w") as f:
         f.write(log)
     ok = p.returncode == 0 and res.get("success", False)
+    if ok and prune:
+        shutil.rmtree(build_path, ignore_errors=True)
     sizes = {s.get("name"): s for s in (res.get("builder_result") or {}).get("executable_sections_size") or []}
     text = sizes.get("text", {})
     data = sizes.get("data", {})
@@ -190,6 +194,8 @@ def main() -> int:
     ap.add_argument("-j", "--jobs", type=int, default=0, help="parallel compile jobs per sketch (0 = all cores)")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--log-dir", help="per-target logs go here (default logs/arduino-cli/<profile>)")
+    ap.add_argument("--prune", action="store_true",
+                    help="delete each target's build folder after a successful build (saves disk space)")
     args = ap.parse_args()
 
     if not shutil.which("arduino-cli"):
@@ -219,7 +225,7 @@ def main() -> int:
     t0 = time.monotonic()
     rows = []
     for i, name in enumerate(targets, 1):
-        r = build(cfg, conf, args.profile, by_name[name], logdir, args.jobs)
+        r = build(cfg, conf, args.profile, by_name[name], logdir, args.jobs, args.prune)
         rows.append(r)
         print(f"[{i:2d}/{len(targets)}] {r['result']} {name} ({r['secs']:.0f} s)", file=sys.stderr, flush=True)
     total = time.monotonic() - t0
