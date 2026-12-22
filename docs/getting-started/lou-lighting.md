@@ -46,8 +46,8 @@ flowchart TD
 | Prop hardware | an ESP32 board with Ethernet: Olimex ESP32-POE-ISO, Waveshare ESP32-S3-ETH | off-the-shelf ESP32 boards, as they are | off-the-shelf ESP32 boards, as they are | ESP32 board + nRF24L01 module: wiring or an adapter board to build |
 | Smallest prop | a board with an Ethernet jack, plus the cable | XIAO ESP32S3, about 21 x 18 mm | XIAO ESP32S3, about 21 x 18 mm | bulkier: board, radio module and its antenna |
 | Power | PoE on the Olimex (check its power budget for LEDs), or a supply | battery or USB | battery or USB | battery or USB |
-| Delay, p95 | ~1 ms | ~19 ms | ~10 ms (one gadget) to ~22 ms (five) | not measured |
-| Loss | 0 | 0-0.13% per gadget (0 with "Repeat Changes") | 0 with a dedicated access point | not measured |
+| Delay, p95 | ~1 ms | ~19 ms | ~10 ms (one gadget) to ~22 ms (five) | ~46 ms |
+| Loss | 0 | 0-0.13% per gadget (0 with "Repeat Changes") | 0 with a dedicated access point | a gap per ~260 radio packets; steps shorter than ~35 ms can be skipped |
 | Airtime | none | one broadcast for all gadgets | one copy per gadget | continuous carrier on ~1 MHz |
 | Gadget setup | universe, address | universe, address (the WiFi channel is found automatically) | WiFi name and passphrase, universe, address | radio ID colour, address |
 | Watch out for | a cable to every prop; needs DHCP | pick a quiet WiFi channel; external antenna for range | the access point needs "multicast to unicast"; a shared venue access point is untested | the transmitter picks its RF channel at power-up |
@@ -194,7 +194,9 @@ with DMXNow or sACN over WiFi.
   gadget's **Radio ID** to the same colour (1-7 in that order; 0 = any).
 - The transmitter picks its radio channel by itself at power-up; the gadget scans for it, which
   can take a while.
-- Delay and loss have not been measured for this path.
+- The transmitter repeats the whole universe about 28 times a second, so a change arrives within
+  ~46 ms (p95), and fades arrive in steps about 35 ms apart. Chases or strobes faster than ~15 Hz can
+  drop steps ([RESULTS.md, section 1](../RESULTS.md#1-summary-the-three-wireless-paths-compared)).
 
 ## On the console
 

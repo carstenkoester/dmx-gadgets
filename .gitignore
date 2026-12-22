@@ -4,6 +4,8 @@
 *.code-workspace
 # PlatformIO's .ino conversion leaves this in the sketch folder during a build
 *.ino.cpp
+# Arduino IDE: Sketch > Export Compiled Binary
+sketches/*/build/
 # Local settings (serial ports, own boards); see platformio_local.ini.example
 platformio_local.ini
 # tools/build_matrix.py logs

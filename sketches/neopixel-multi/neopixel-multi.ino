@@ -12,7 +12,7 @@
 const unsigned int PIXEL_CELLS[] = {
    1,  1,  1,  1,  1,  1,  1,  1,  1,  0,        // Pixels 1-9 are in cell 1
    2,  2,  2,  2,  2,  2,  2,  2,  2,  0,        // Pixels 11-19 are in cell 2
-   3,  3,  3,  3,  3,  3,  3,  3,  3,  0,        // Pixels 21-19 are in cell 3
+   3,  3,  3,  3,  3,  3,  3,  3,  3,  0,        // Pixels 21-29 are in cell 3
    4,  4,  4,  4,  0,  0,  5,  5,  5,  5,        // Pixels 31-34 are in cell 4. Pixels 37-40 are in cell 5.
    0,  0,  6,  6,  6,  6,  6,  6,  6,  6,        // Pixels 43-51 are in cell 6
    6,  0,  7,  7,  7,  7,  7,  7,  7,  7,        // Pixels 53-61 are in cell 7
@@ -30,7 +30,6 @@ const unsigned int PIXEL_CELLS[] = {
 /*
  * Runtime configurables and variables
  */
-// rf24DmxGadget gadget("NeoMC", LED_COUNT);
 // Build-matrix hook: the repository's platformio.ini selects protocol and board with
 // -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
 #ifndef GADGET_CLASS
@@ -51,7 +50,6 @@ unsigned int num_cells = 0;
 void setup() {
   gadget.maxLedCount = 0;   // the cell map is per pixel: no "LED Count" setting
   gadget.setup();
-  gadget.config.advertise();
 
   for(unsigned int i=0; i<LED_COUNT; i++) {
     if (PIXEL_CELLS[i] > num_cells) {

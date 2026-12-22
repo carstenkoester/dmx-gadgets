@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-// - compare sACN with output on laptop (maybe run Capture on laptop or some sACN analyzer on laptop). Just to find out if the issue is receive side or WiFi side.
-//   May want to create separate class with receive thread on CPU 0.
-
 #include <dmxGadget.h>
 
 /*
@@ -14,9 +11,6 @@
 /*
  * Runtime configurables and variables
  */
-// rf24DmxGadget gadget("NeoRR24", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24, LED_COUNT);
-// sACNDmxGadget gadget("NeoRRSACN", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24, LED_COUNT);
-
 // Build-matrix hook: the repository's platformio.ini selects protocol and board with
 // -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
 #ifndef GADGET_CLASS
@@ -26,7 +20,6 @@
 #define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
 #endif
 GADGET_CLASS gadget("NeoRRNow", GADGET_BOARD, LED_COUNT);
-// DmxNowDmxGadget gadget("NeoRRNow", DMXGADGET_BOARD_SPARKLE_MOTION, LED_COUNT);
 
 struct dmxData {
   uint8_t red;
