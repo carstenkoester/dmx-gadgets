@@ -27,6 +27,10 @@ the queue is interleaved so the workers usually build different sketches.
 On a slow 4-core box PlatformIO's single-threaded dependency scan dominates once ccache
 is warm, so 2 workers help.
 
+The first env builds alone: it installs the platform and the toolchain if they are missing or
+another version, and two envs doing that at the same time break each other's installation
+("xtensa-esp32-elf-g++: command not found").
+
 Each built env keeps its build folder (.pio/build/<env>, tens of MB; .pio/build-core3/<env> with
 -c platformio-core3.ini). --prune deletes it after a successful build, for small disks: the next
 build of that env starts over, from ccache if it is set up.
@@ -177,13 +181,17 @@ def main() -> int:
     SKETCH_OF.update(env_sketches())
     t0 = time.monotonic()
     results = {}
+
+    def done(r):
+        results[r["env"]] = r
+        print(f"[{len(results):2d}/{len(envs)}] {'PASS' if r['ok'] else 'FAIL'} {r['env']} ({r['secs']:.0f} s)",
+              file=sys.stderr, flush=True)
+
+    first, *rest = interleave(envs)
+    done(build(first))  # alone: it may have to install the platform and toolchain
     with ThreadPoolExecutor(max_workers=args.jobs) as pool:
-        futs = {pool.submit(build, e): e for e in interleave(envs)}
-        for fut in as_completed(futs):
-            r = fut.result()
-            results[r["env"]] = r
-            print(f"[{len(results):2d}/{len(envs)}] {'PASS' if r['ok'] else 'FAIL'} {r['env']} ({r['secs']:.0f} s)",
-                  file=sys.stderr, flush=True)
+        for fut in as_completed([pool.submit(build, e) for e in rest]):
+            done(fut.result())
     total = time.monotonic() - t0
 
     rows = [results[e] for e in envs]
