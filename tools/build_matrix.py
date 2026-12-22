@@ -29,7 +29,8 @@ is warm, so 2 workers help.
 
 The first env builds alone: it installs the platform and the toolchain if they are missing or
 another version, and two envs doing that at the same time break each other's installation
-("xtensa-esp32-elf-g++: command not found").
+("xtensa-esp32-elf-g++: command not found"). A build that fails only because two builds restored
+the same file in pioarduino's core package at the same moment is repeated, and the table says so.
 
 Each built env keeps its build folder (.pio/build/<env>, tens of MB; .pio/build-core3/<env> with
 -c platformio-core3.ini). --prune deletes it after a successful build, for small disks: the next
@@ -88,11 +89,30 @@ def env_lists():
 
 
 def env_sketches():
-    """env -> custom_sketch (the source folder; envs without one share the key "")."""
+    """env -> custom_sketch, own or inherited with `extends` (envs without one share the key "")."""
     cp = read_config()
-    return {s[4:]: cp.get(s, "custom_sketch", fallback="") for s in cp.sections() if s.startswith("env:")}
+
+    def sketch(section):
+        queue, seen = [section], set()
+        while queue:
+            s = queue.pop(0)
+            if s in seen or not cp.has_section(s):
+                continue
+            seen.add(s)
+            if cp.has_option(s, "custom_sketch"):
+                return cp.get(s, "custom_sketch").strip()
+            queue += [x.strip() for x in re.split(r"[,\n]", cp.get(s, "extends", fallback="")) if x.strip()]
+        return ""
+
+    return {s[4:]: sketch(s) for s in cp.sections() if s.startswith("env:")}
 
 
+# pioarduino ends every build by moving a backup of a file in the shared core package back
+# (component_manager.py, restore_pioarduino_build_py), without locking: when two builds do that at
+# the same moment, one fails here, after its firmware has compiled and linked.
+# https://github.com/pioarduino/platform-espressif32/issues/597. Releases after 61.04.00 / 55.03.313
+# should no longer do this for builds without lib_ignore, LTO or picolibc: remove the retry then.
+RESTORE_RACE = re.compile(r"\[checkprogsize\] .*pioarduino-build\.py\.\w+: No such file or directory")
 SKETCH_LOCKS = defaultdict(threading.Lock)
 SKETCH_OF = {}
 
@@ -122,9 +142,15 @@ def first_error(log: str) -> str:
 def build(env: str):
     with SKETCH_LOCKS[SKETCH_OF.get(env, "")]:
         t0 = time.monotonic()
-        p = subprocess.run(["pio", "run", "-c", PROJECT_CONF, "-e", env], cwd=ROOT, capture_output=True, text=True)
+        log = ""
+        for attempt in (1, 2, 3):
+            p = subprocess.run(["pio", "run", "-c", PROJECT_CONF, "-e", env], cwd=ROOT, capture_output=True, text=True)
+            out = p.stdout + p.stderr
+            log += out
+            if p.returncode == 0 or attempt == 3 or not RESTORE_RACE.search(out):
+                break
+            log += f"\n=== build_matrix.py: pioarduino's restore race, not a build error; attempt {attempt + 1} ===\n\n"
         dt = time.monotonic() - t0
-    log = p.stdout + p.stderr
     with open(os.path.join(LOGDIR, f"{env}.log"), "w") as f:
         f.write(log)
     flash = re.search(r"Flash: .*?\(used (\d+) bytes from (\d+) bytes\)", log)
@@ -136,7 +162,8 @@ def build(env: str):
         "flash": int(flash.group(1)) if flash else None,
         "flash_max": int(flash.group(2)) if flash else None,
         "ram": int(ram.group(1)) if ram else None,
-        "error": "" if p.returncode == 0 else first_error(log),
+        "error": first_error(out) if p.returncode else
+                 f"passed on attempt {attempt} (pioarduino restore race)" if attempt > 1 else "",
     }
     if PRUNE_DIR and p.returncode == 0:
         shutil.rmtree(os.path.join(PRUNE_DIR, env), ignore_errors=True)
@@ -195,7 +222,7 @@ def main() -> int:
     total = time.monotonic() - t0
 
     rows = [results[e] for e in envs]
-    hdr = ("env", "result", "time", "flash", "RAM", "first error")
+    hdr = ("env", "result", "time", "flash", "RAM", "first error / note")
     out = []
     for r in rows:
         flash = f"{r['flash']/1024:.0f} KiB ({100*r['flash']/r['flash_max']:.0f}%)" if r["flash"] else "-"
