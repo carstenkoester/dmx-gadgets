@@ -66,8 +66,8 @@ other sACN node. No radio is involved.
   ESP32-S3-ETH (W5500).
 - **Firmware:** any gadget sketch, put on the board as in the
   [Paula Propmaker guide, step 5](paula-propmaker.md#5-put-the-gadget-firmware-on-the-board),
-  with two names changed near the top of the sketch: the gadget class `DmxNowDmxGadget` becomes
-  `sACNDmxGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
+  with two names changed near the top of the sketch: the gadget class `DMXNowGadget` becomes
+  `SACNGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
   `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`. Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
   the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM.
   On both boards choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**: with
@@ -97,11 +97,11 @@ packets through four walls in the range tests ([RESULTS.md, section 4](../RESULT
 
 ### Firmware
 
-The transmitter firmware is part of the DMXNow library: `DMXNow-Transmitter/DMXNow-Transmitter.ino`.
+The transmitter firmware is part of the DMXNow library: `examples/DMXNow-Transmitter/DMXNow-Transmitter.ino`.
 
 - **Arduino IDE:** install the libraries as in the [Paula Propmaker guide](paula-propmaker.md#4-install-the-libraries-for-the-gadget-firmware)
   (DMXNow, BLEConfig, sACN and NimBLE-Arduino are the ones it needs; for the Waveshare also
-  **Ethernet**). Open `DMXNow-Transmitter/DMXNow-Transmitter.ino` from the DMXNow library
+  **Ethernet**). Open `examples/DMXNow-Transmitter/DMXNow-Transmitter.ino` from the DMXNow library
   folder. Board: **OLIMEX ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB
   CDC on boot enabled, 16 MB flash and OPI PSRAM. On both boards choose **Tools > Partition
   Scheme > Minimal SPIFFS (1.9MB APP with OTA)** (with the default scheme the transmitter fills

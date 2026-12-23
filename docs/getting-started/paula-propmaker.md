@@ -57,7 +57,7 @@ rainbow. If it does not, check the wiring and the two numbers before going furth
    **Battery_18650_Stats**. (Adafruit NeoPixel is installed already.)
 2. Download each of these four as a ZIP (on its GitHub page, **Code > Download ZIP**) and add
    it with **Sketch > Include Library > Add .ZIP Library**:
-   [dmxGadget](https://github.com/carstenkoester/dmxGadget),
+   [DMXGadget](https://github.com/carstenkoester/DMXGadget),
    [DMXNow](https://github.com/carstenkoester/DMXNow),
    [BLEConfig](https://github.com/carstenkoester/BLEConfig),
    [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver).

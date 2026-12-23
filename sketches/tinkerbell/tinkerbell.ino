@@ -5,7 +5,7 @@
 // position, and either stops there or keeps bouncing around between the end (or start) and a
 // bounce position, pausing briefly at each turn.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -18,7 +18,7 @@
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, rf24DmxGadget, "Tinkerbell", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24, LED_COUNT);
+DMXGADGET(gadget, RF24Gadget, "Tinkerbell", DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24, LED_COUNT);
 
 // DMX channels, from the gadget's DMX address on
 struct dmxData {

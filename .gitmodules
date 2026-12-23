@@ -7,6 +7,6 @@
 [submodule "libs/WirelessDMXReceiver"]
 	path = libs/WirelessDMXReceiver
 	url = https://github.com/carstenkoester/WirelessDMXReceiver.git
-[submodule "libs/dmxGadget"]
-	path = libs/dmxGadget
-	url = https://github.com/carstenkoester/dmxGadget.git
+[submodule "libs/DMXGadget"]
+	path = libs/DMXGadget
+	url = https://github.com/carstenkoester/DMXGadget.git

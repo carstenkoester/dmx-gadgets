@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 #include "hal/gpio_ll.h"
 
@@ -40,7 +40,7 @@ const int DMX_TIMEOUT = 3;    //
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DmxNowDmxGadget, "Flame", DMXGADGET_BOARD_HUZZAH32_NO_STATUS, 0);
+DMXGADGET(gadget, DMXNowGadget, "Flame", DMXGADGET_BOARD_HUZZAH32_NO_STATUS, 0);
 BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten, as integer value. E.g. value "22" is a gamma of 2.2
 
 // Internal variables used to store output matrix state.
@@ -188,7 +188,7 @@ void loop() {
   /*
    * Check if we have a current DMX signal. If not, turn off.
    */
-  if (millis() > gadget.last_receive_millis() + DMX_TIMEOUT*1000) {
+  if (millis() > gadget.lastReceiveMillis() + DMX_TIMEOUT*1000) {
     blackout = true;
     delay(loopDelay);
     return;

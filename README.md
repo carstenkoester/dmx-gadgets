@@ -1,7 +1,7 @@
 # dmx-gadgets
 
-Small wireless or wired, DMX-controlled ESP32 props and costume pieces for theater: LED candles,
-flame bulbs, NeoPixel strips and whatever else a show needs. The lighting console controls them
+Small wireless or wired, DMX-controlled ESP32 props, costume and set pieces for theater: LED candles,
+flame bulbs, wall sconces, chandeliers, NeoPixel strips and whatever else a show needs. The lighting console controls them
 like any other fixture; the gadgets receive DMX over the air or over Ethernet, are configured
 from a phone over Bluetooth, and need no WiFi network of their own.
 
@@ -48,7 +48,7 @@ Details and conditions: [docs/RESULTS.md](docs/RESULTS.md).
 | Path | Content |
 |---|---|
 | [`sketches/`](sketches/) | ready-to-use sketches: candles, flame bulbs, NeoPixel strips, a hardware test |
-| [`libs/`](libs/) | the libraries, as git submodules: [dmxGadget](https://github.com/carstenkoester/dmxGadget), [DMXNow](https://github.com/carstenkoester/DMXNow), [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver), [BLEConfig](https://github.com/carstenkoester/BLEConfig) |
+| [`libs/`](libs/) | the libraries, as git submodules: [DMXGadget](https://github.com/carstenkoester/DMXGadget), [DMXNow](https://github.com/carstenkoester/DMXNow), [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver), [BLEConfig](https://github.com/carstenkoester/BLEConfig) |
 | [`platformio.ini`](platformio.ini), [`tools/`](tools/) | PlatformIO build of every sketch with every protocol, the DMXNow transmitter and the library examples |
 | [`docs/`](docs/) | getting-started guides and measurements |
 | [`extras/`](extras/) | a raw RF24 packet capture and older notes |

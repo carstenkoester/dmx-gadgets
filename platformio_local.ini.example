@@ -14,12 +14,12 @@
 ;upload_port = /dev/serial/by-id/usb-1a86_USB_Serial-if00-port0
 ;monitor_port = ${this.upload_port}
 
-; One of the sketches on another board (a board constant from dmxGadget-boards.h).
+; One of the sketches on another board (a board constant from DMXGadget-boards.h).
 ; custom_matrix = yes adds it to tools/build_matrix.py's default list.
 ;[env:neopixel-dmxnow-feather-v2]
 ;extends = env:neopixel-dmxnow
 ;board = adafruit_feather_esp32_v2
-;build_src_flags = -DGADGET_CLASS=DmxNowDmxGadget -DGADGET_BOARD=DMXGADGET_BOARD_FEATHER_ESP32_V2
+;build_src_flags = -DGADGET_CLASS=DMXNowGadget -DGADGET_BOARD=DMXGADGET_BOARD_FEATHER_ESP32_V2
 ;custom_matrix = yes
 
 ; A sketch folder of your own, outside this repository (a path with a '/' is relative to

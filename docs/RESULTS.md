@@ -1,6 +1,6 @@
 # Measurements
 
-What the dmxGadget libraries achieve on real hardware: delay, packet loss and range of the
+What the DMXGadget libraries achieve on real hardware: delay, packet loss and range of the
 wireless paths, and what affects them. Measured in December 2026 on a test bench with
 several ESP32 receivers (Adafruit Sparkle Motion Mini and Sparkle Motion, Feather ESP32 V2, Seeed
 XIAO ESP32-S3), an Olimex ESP32-POE-ISO as the DMXNow transmitter, and a Waveshare ESP32-S3-ETH
@@ -40,7 +40,7 @@ packets of a run (see [Method](#12-method)); the fastest packets themselves take
 
 - **Wired** is the floor: the sender and the ESP32's receive path add at most ~3 ms.
 - **sACN over WiFi** works very well with a dedicated access point close by, power save off
-  (dmxGadget turns it off), and "multicast to unicast" on the access point (section 7). The
+  (DMXGadget turns it off), and "multicast to unicast" on the access point (section 7). The
   access point sends one copy per receiver, so its airtime grows with every gadget; a shared
   venue access point, distance and more receivers were not measured.
 - **DMXNow** needs no access point and costs the same airtime for any number of receivers (one
@@ -187,7 +187,7 @@ second arrived on time, with 802.11 acknowledgements and retries, which is why l
 The cost is airtime per receiver: five receivers, five copies.
 
 **WiFi power save off.** With the Arduino default (modem sleep) the access point holds packets
-for a sleeping receiver: rare stalls of ~200-270 ms, and 0.1-0.57% loss. dmxGadget turns power
+for a sleeping receiver: rare stalls of ~200-270 ms, and 0.1-0.57% loss. DMXGadget turns power
 save off; then: no loss, delay p95 ~10 ms with one receiver and 11-22 ms with five. With five
 receivers, each keeps its rank from run to run (the access point serves its copies in a fixed
 order).
@@ -262,7 +262,7 @@ Also checked on 4.0:
   settings).
 - **Bluetooth:** configuration works as on 3.3.13.
 - **Watchdog:** a wired sACN gadget without a source restarted after 20 s, as on 3.3.13. (Since
-  then, dmxGadget restarts only once after losing a source, and keeps searching without a restart.)
+  then, DMXGadget restarts only once after losing a source, and keeps searching without a restart.)
 - **Soak:** one hour on 8 boards (PlatformIO build) without a restart or crash. Five DMXNow
   receivers lost 0.006-0.043% of 143,901 packets each; wired sACN lost none of 144,000.
 - **Size:** the firmware is about 25-50 KiB larger (2-4% of the image).
@@ -310,7 +310,7 @@ cannot stay on all the time. The sketches use 13 bits. With a gamma of 2.2:
   is a change.
 - **Receivers:** diagnostic sketches that print one line per packet with the device's
   microsecond clock: for DMXNow from the ESP-NOW receive callback, for sACN from the sACN
-  library's callback in the real dmxGadget receive path.
+  library's callback in the real DMXGadget receive path.
 - **Loss:** from DMXNow sequence numbers or the counter in the sACN data. "Changes lost" counts
   fade values the sender produced that a receiver never showed.
 - **Delay:** sender time to receive callback. The two clocks are not synchronised, so delay is

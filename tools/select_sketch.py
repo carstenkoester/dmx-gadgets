@@ -2,7 +2,7 @@
 #
 # Every env in the umbrella platformio.ini sets `custom_sketch`: a folder name under
 # sketches/ (e.g. `neopixel`), or a path relative to the project dir if it contains a '/'
-# (e.g. `libs/DMXNow/DMXNow-Transmitter`). Pointing PROJECT_SRC_DIR at that folder keeps each
+# (e.g. `libs/DMXNow/examples/DMXNow-Transmitter`). Pointing PROJECT_SRC_DIR at that folder keeps each
 # sketch an Arduino-IDE style folder while PlatformIO still does its .ino -> .cpp
 # conversion (which only looks at the top level of the source dir).
 import os

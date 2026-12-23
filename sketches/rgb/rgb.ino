@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -18,7 +18,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DmxNowDmxGadget, "RGBNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
+DMXGADGET(gadget, DMXNowGadget, "RGBNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
 
 DimmingCurve curve(2.2, PWM_RESOLUTION_BITS);   // setup() applies the "Gamma" setting
 uint8_t dmx_data[sizeof(LED_PINS)/sizeof(LED_PINS[0])];

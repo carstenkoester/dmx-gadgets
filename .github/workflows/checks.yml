@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        library: [BLEConfig, DMXNow, WirelessDMXReceiver, dmxGadget]
+        library: [BLEConfig, DMXNow, WirelessDMXReceiver, DMXGadget]
     steps:
       - uses: actions/checkout@v4
         with:
