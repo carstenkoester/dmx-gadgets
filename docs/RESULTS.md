@@ -243,7 +243,8 @@ the changing radio conditions affect both alike.
 | DMXNow, 4 receivers, cores swapped between runs (4 runs) | delay median 12.1 ms, p95 31.8 ms; 2 of 6,433 packets lost | 12.1 ms, 31.6 ms; 2 of 6,432 |
 | DMXNow transmitter on 3.3.13 or 4.0 (8 runs, alternating) | delay p95 27.6-29.7 ms per run; 1 of 12,865 lost | p95 25.9-32.5 ms per run; 0 of 12,864 |
 | Wired sACN (4 runs, alternating) | 0 lost; delay p95 1.9 ms | 0 lost; p95 1.8 ms |
-| RF24 (pair of runs without interference) | delay median 32.7 ms, p95 52.9 ms | 32.6 ms, 52.5 ms |
+| sACN over WiFi, 5 receivers (1 run each, built with PlatformIO) | 0 lost; delay p95 15-27 ms per receiver | 0 lost; p95 15-29 ms |
+| RF24 (pair of runs without false data, see below) | delay median 32.7 ms, p95 52.9 ms | 32.6 ms, 52.5 ms |
 
 The transmitter's spread from run to run is larger than the difference between the cores.
 
@@ -252,8 +253,13 @@ Also checked on 4.0:
   settings).
 - **Bluetooth:** configuration works as on 3.3.13.
 - **Watchdog:** a wired sACN gadget without a source restarts after 20 s, as on 3.3.13.
-- **Soak:** 15 minutes on one receiver without a restart.
+- **Soak:** one hour on 8 boards (PlatformIO build) without a restart or crash. Five DMXNow
+  receivers lost 0.006-0.043% of 143,901 packets each; wired sACN lost none of 144,000.
 - **Size:** the firmware is about 25-50 KiB larger (2-4% of the image).
+
+**RF24 false data:** on both cores, the RF24 receiver sometimes starts reading the same payloads
+several times. The output can then flicker. This is not related to the core version and is tracked in
+[WirelessDMXReceiver#18](https://github.com/carstenkoester/WirelessDMXReceiver/issues/18).
 
 **Moving a board from 3.x to 4.0:** core 4.0 may print `E esp_core_dump_flash: Core dump data
 check failed` at boot, if the board's core dump partition holds old data. It is harmless. To
@@ -264,8 +270,8 @@ That also erases the stored settings.
 (`/dev/ttyACM0`, `/dev/ttyUSB0`, `COM3`). With a `/dev/serial/by-id/...` link the upload waits
 for that port and never finishes.
 
-Not tested on 4.0 yet: sACN over WiFi, outputs (NeoPixel strips, PropMaker), battery reading,
-and soaks longer than 15 minutes.
+Not tested on 4.0 yet: outputs (NeoPixel strips, PropMaker), battery reading, and soaks longer
+than one hour.
 
 ## 11. Method
 
