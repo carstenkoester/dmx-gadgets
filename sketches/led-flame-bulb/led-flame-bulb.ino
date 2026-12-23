@@ -128,7 +128,7 @@ void setup() {
   pinMode(TILT_GPIO, INPUT_PULLUP);
 
   // DMXGadget setup
-  gadget.setup({&pwm_correction_gamma});
+  gadget.setup(pwm_correction_gamma);
 
   // Initialize the incandescent table based on gamma curve
   Serial.printf("Using Gamma value of %f\n", ((double)pwm_correction_gamma.value()/10));
