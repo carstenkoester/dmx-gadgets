@@ -6,15 +6,6 @@
 /*
  * Compile-time configurables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
-#ifndef GADGET_CLASS
-#define GADGET_CLASS DmxNowDmxGadget
-#endif
-#ifndef GADGET_BOARD
-#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
-#endif
-const dmxgadget_board_t  BOARD               = GADGET_BOARD;
 // const uint8_t            LED_PINS[3]         = {19, 22, 21};  // Sparkle Motion
 const uint8_t            LED_PINS[2]         = {32, 33};      // Sparkle Motion Mini
 
@@ -27,7 +18,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-GADGET_CLASS gadget("RGBNow", BOARD, 0);
+DMXGADGET(gadget, DmxNowDmxGadget, "RGBNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
 
 // Pre-create a dimming curve
 uint16_t incandescent_curve[256];

@@ -40,15 +40,7 @@ const int DMX_TIMEOUT = 3;    //
 /*
  * Runtime configurables and variables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
-#ifndef GADGET_CLASS
-#define GADGET_CLASS DmxNowDmxGadget
-#endif
-#ifndef GADGET_BOARD
-#define GADGET_BOARD DMXGADGET_BOARD_HUZZAH32_NO_STATUS
-#endif
-GADGET_CLASS gadget("Flame", GADGET_BOARD, 0);
+DMXGADGET(gadget, DmxNowDmxGadget, "Flame", DMXGADGET_BOARD_HUZZAH32_NO_STATUS, 0);
 BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten, as integer value. E.g. value "22" is a gamma of 2.2
 
 // Internal variables used to store output matrix state.

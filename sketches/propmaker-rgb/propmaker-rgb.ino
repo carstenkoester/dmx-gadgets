@@ -13,15 +13,7 @@
 /*
  * Runtime configurables and variables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
-#ifndef GADGET_CLASS
-#define GADGET_CLASS rf24DmxGadget
-#endif
-#ifndef GADGET_BOARD
-#define GADGET_BOARD DMXGADGET_BOARD_HUZZAH32_RF24
-#endif
-GADGET_CLASS gadget("RGB", GADGET_BOARD, 0);
+DMXGADGET(gadget, rf24DmxGadget, "RGB", DMXGADGET_BOARD_HUZZAH32_RF24, 0);
 
 struct dmxData {
   uint8_t red;

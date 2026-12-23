@@ -11,15 +11,7 @@
 /*
  * Runtime configurables and variables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
-#ifndef GADGET_CLASS
-#define GADGET_CLASS DmxNowDmxGadget
-#endif
-#ifndef GADGET_BOARD
-#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
-#endif
-GADGET_CLASS gadget("NeoNow", GADGET_BOARD, LED_COUNT);
+DMXGADGET(gadget, DmxNowDmxGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
 
 struct dmxData {
   uint8_t intensity;
