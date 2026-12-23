@@ -149,9 +149,9 @@ Each gadget needs two settings, made from a phone in the minute after it is swit
 the [Paula Propmaker guide, step 6](paula-propmaker.md#6-set-it-up-from-your-phone)): **DMX
 Address** and **DMX Universe** (the transmitter's). Its **Wifi Channel** is 0 by default: at
 every start-up it searches channels 1-13 (a few seconds) and locks onto the first transmitter
-that sends its universe. Set the transmitter's channel instead (1-13) to skip the search; then a
-gadget locks onto the first DMXNow transmitter it hears on that channel, so with two transmitters
-on one channel, switch the gadgets on after the right one is running.
+that sends its universe. Set the transmitter's channel instead (1-13) to skip the search. Either
+way a gadget ignores transmitters for other universes, so two transmitters can share a channel if
+each sends its own universe.
 
 If a gadget hears nothing for 20 s, it goes dark and restarts, and searches again. The
 transmitter's keepalives (four a second) keep it locked while the console sends nothing new.
