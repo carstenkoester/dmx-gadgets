@@ -21,12 +21,13 @@ or an audience full of phones), and every venue's 2.4 GHz band is different.
 8. [Delay inside the sketch](#8-delay-inside-the-sketch)
 9. [Firmware size](#9-firmware-size)
 10. [Arduino ESP32 core 4.0](#10-arduino-esp32-core-40)
-11. [Method](#11-method)
+11. [PWM resolution for LEDs](#11-pwm-resolution-for-leds)
+12. [Method](#12-method)
 
 ## 1. Summary: the three wireless paths compared
 
 sACN from a computer at 40 packets/s, one universe. "Delay" is the delay above the fastest
-packets of a run (see [Method](#11-method)); the fastest packets themselves take about 1 ms.
+packets of a run (see [Method](#12-method)); the fastest packets themselves take about 1 ms.
 
 | Path | Receivers | Lost | Delay p95 | Delay max |
 |---|---|---|---|---|
@@ -54,7 +55,7 @@ packets of a run (see [Method](#11-method)); the fastest packets themselves take
   be skipped: in 10 s fades at 40 packets/s, 22% of the steps that lasted 25 ms never showed,
   1.3% of those that lasted 50 ms. Fades arrive as steps about 35 ms apart; chases or strobes
   faster than ~15 Hz can drop steps. Measured with one transmitter model, 4 runs of 3 fades
-  (section 11).
+  (section 12).
 
 ## 2. DMXNow: WiFi channel
 
@@ -195,9 +196,17 @@ Multicast (through multicast to unicast) and plain unicast to one receiver perfo
 
 ## 8. Delay inside the sketch
 
-The figures above end in the receiver's packet callback. The show sketches update their LEDs
-once per `loop()` (`delay(25)` and then `strip.show()`), which adds 0-28 ms after reception. A
-sketch that needs less can update more often.
+The figures above end in the receiver's packet callback. The sketch adds the time until `loop()`
+looks at the values again. Measured with new values 40 times a second:
+
+| | Average delay | Longest | Changes seen, of about 400 per 10 s |
+|---|---|---|---|
+| DMXNow, `delay(25)` | 7 to 19 ms | 27 ms | 284 to 362 |
+| DMXNow, `waitForNewValues()` | under 0.2 ms | 3 ms | all |
+| Wired sACN, `delay(25)` | 4 to 15 ms | 25 ms | 321 to 400 |
+| Wired sACN, `waitForNewValues()` | under 0.1 ms | 2 ms | all |
+
+The sketches here use `waitForNewValues()`. The time that `strip.show()` takes comes on top.
 
 ## 9. Firmware size
 
@@ -252,7 +261,8 @@ Also checked on 4.0:
 - **Stored settings:** every board kept them (address, universe, WiFi channel, transmitter
   settings).
 - **Bluetooth:** configuration works as on 3.3.13.
-- **Watchdog:** a wired sACN gadget without a source restarts after 20 s, as on 3.3.13.
+- **Watchdog:** a wired sACN gadget without a source restarted after 20 s, as on 3.3.13. (Since
+  then, dmxGadget restarts only once after losing a source, and keeps searching without a restart.)
 - **Soak:** one hour on 8 boards (PlatformIO build) without a restart or crash. Five DMXNow
   receivers lost 0.006-0.043% of 143,901 packets each; wired sACN lost none of 144,000.
 - **Size:** the firmware is about 25-50 KiB larger (2-4% of the image).
@@ -275,7 +285,25 @@ for that port and never finishes.
 Not tested on 4.0 yet: outputs (NeoPixel strips, PropMaker), battery reading, and soaks longer
 than one hour.
 
-## 11. Method
+## 11. PWM resolution for LEDs
+
+Measured at the output pin with `analogWrite()` at full level (core 4.0):
+
+| | 8 to 13 bits | 14 bits |
+|---|---|---|
+| ESP32 | 100% | 100% |
+| ESP32-S3 | 100% | **0%: the LED goes dark** |
+
+14 bits is the highest resolution of the ESP32-S3 (and -C3, not measured), and there the PWM hardware
+cannot stay on all the time. The sketches use 13 bits. With a gamma of 2.2:
+
+| Output bits | First DMX value with light | Distinct steps |
+|---|---|---|
+| 8 | 15 | 183 |
+| 13 | 4 | 251 |
+| 14 | 3 | 253 |
+
+## 12. Method
 
 - **Sender:** sACN from a Linux computer at 40 packets/s, universe 15, either constant values
   or 10-12 s fades. Most runs put a 16-bit counter into the last two slots, so that every packet
