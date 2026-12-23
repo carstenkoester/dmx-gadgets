@@ -8,7 +8,7 @@
 // each), then a rainbow runs along the strip. The serial monitor (115200 baud) prints the
 // colour of each step.
 //
-// Set the two values below for your hardware. Data pins of the boards in dmxGadget's board
+// Set the two values below for your hardware. Data pins of the boards in DMXGadget's board
 // table: Sparkle Motion Mini 32, Sparkle Motion 19, HUZZAH32 with PropMaker FeatherWing 14.
 
 #include <Adafruit_NeoPixel.h>

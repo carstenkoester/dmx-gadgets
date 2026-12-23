@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -30,7 +30,7 @@ const unsigned int PIXEL_CELLS[] = {
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DmxNowDmxGadget, "NeoMCNow", DMXGADGET_BOARD_XIAO_ESP32S3, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoMCNow", DMXGADGET_BOARD_XIAO_ESP32S3, LED_COUNT);
 
 struct dmxData {
   uint8_t red;

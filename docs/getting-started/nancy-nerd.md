@@ -43,7 +43,7 @@ tools/arduino_cli_build.py --setup          # the same sketches with the Arduino
 
 ```mermaid
 flowchart TD
-    sketch["Sketch<br/>(drives the outputs)"] --> gadget["dmxGadget<br/>board table, status LED, watchdog, battery"]
+    sketch["Sketch<br/>(drives the outputs)"] --> gadget["DMXGadget<br/>board table, status LED, watchdog, battery"]
     gadget --> dmxnow["DMXNow<br/>ESP-NOW receiver + transmitter"]
     gadget --> sacn["sACN library<br/>WiFi or Ethernet"]
     gadget --> wdmx["WirelessDMXReceiver<br/>nRF24L01"]
@@ -52,7 +52,7 @@ flowchart TD
 
 | Library | What it does |
 |---|---|
-| [dmxGadget](https://github.com/carstenkoester/dmxGadget) | The gadget framework: one class per protocol (`DmxNowDmxGadget`, `sACNDmxGadget`, `rf24DmxGadget`) with the same `getValue()`/`getValues()` interface; board table; status LED; watchdog; battery; NeoPixel strip; BLE settings for address and protocol |
+| [DMXGadget](https://github.com/carstenkoester/DMXGadget) | The gadget framework: one class per protocol (`DMXNowGadget`, `SACNGadget`, `RF24Gadget`) with the same `getValue()`/`getValues()` interface; board table; status LED; watchdog; battery; NeoPixel strip; BLE settings for address and protocol |
 | [DMXNow](https://github.com/carstenkoester/DMXNow) | DMX over ESP-NOW: a whole universe per broadcast frame. Receiver, transmitter, and a ready-made sACN-to-DMXNow transmitter sketch. [PROTOCOL.md](https://github.com/carstenkoester/DMXNow/blob/main/PROTOCOL.md) specifies the packet format (CC BY 4.0, free to implement elsewhere) |
 | [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) | Receiver for the nRF24L01-based commercial wireless DMX transmitters; the protocol is summarised in its README |
 | [BLEConfig](https://github.com/carstenkoester/BLEConfig) | Generic runtime configuration over BLE (NimBLE): one characteristic per setting, persisted in NVS, ranges checked |
@@ -63,9 +63,9 @@ own examples, MPL-2.0.
 ## A sketch of your own
 
 ```cpp
-#include <DmxNowDmxGadget.h>      // or sACNDmxGadget.h / rf24DmxGadget.h
+#include <DMXNowGadget.h>      // or SACNGadget.h / RF24Gadget.h
 
-DmxNowDmxGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);  // name, board, LEDs
+DMXNowGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);  // name, board, LEDs
 BLEUIntConfigItem speed("Flicker Speed", 50, 1, 100);   // your own setting, next to the built-in ones
 
 void setup() { gadget.setup(speed); }
@@ -80,7 +80,7 @@ void loop() {
 ```
 
 - Include only the header of the protocol you use: then only that protocol's libraries are
-  needed. `dmxGadget.h` includes all three.
+  needed. `DMXGadget.h` includes all three.
 - `gadget.loop()` runs the status LED, closes the Bluetooth window and prints a status line every
   5 s; call it every loop. The watchdog is fed by received DMX, not by the sketch.
 - Reads outside the universe return 0. The DMX buffer is written from the receive callback on
@@ -88,7 +88,7 @@ void loop() {
 
 ## Hardware
 
-- Board table: `libs/dmxGadget/dmxGadget-boards.h`. Each entry is a struct of pins (status LED
+- Board table: `libs/DMXGadget/DMXGadget-boards.h`. Each entry is a struct of pins (status LED
   or status NeoPixel, NeoPixel data and power, button, battery voltage) and, for wired sACN, an
   Ethernet block. A new board is a new entry; pass it to the gadget's constructor.
 - Wired sACN: the Waveshare ESP32-S3-ETH (W5500) and Olimex ESP32-POE-ISO (LAN8720) entries

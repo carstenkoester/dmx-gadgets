@@ -1,6 +1,6 @@
 # Sketches
 
-Show sketches built on [dmxGadget](https://github.com/carstenkoester/dmxGadget): each one drives
+Show sketches built on [DMXGadget](https://github.com/carstenkoester/DMXGadget): each one drives
 its outputs and leaves receiving DMX, configuration over Bluetooth and status indication to the
 library.
 
@@ -25,15 +25,15 @@ Each `<name>/<name>.ino` opens in the Arduino IDE as it is.
 Near the top of every gadget sketch is a line like this:
 
 ```cpp
-DMXGADGET(gadget, DmxNowDmxGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
 ```
 
 It says what the gadget is: how it receives DMX, its Bluetooth name, the board, and for NeoPixel sketches the
 number of LEDs. If you use another protocol or board, change it here; the rest of the sketch stays the same.
 
-- **Protocol:** `DmxNowDmxGadget` (DMXNow), `sACNDmxGadget` (sACN over WiFi or Ethernet) or `rf24DmxGadget`
+- **Protocol:** `DMXNowGadget` (DMXNow), `SACNGadget` (sACN over WiFi or Ethernet) or `RF24Gadget`
   (inexpensive 2.4 GHz wireless DMX).
-- **Board:** one of the names in [dmxGadget's board list](https://github.com/carstenkoester/dmxGadget#boards).
+- **Board:** one of the names in [DMXGadget's board list](https://github.com/carstenkoester/DMXGadget#boards).
 
 For advanced users: the line also lets a build tool choose another protocol or board without editing the
 sketch (`-DGADGET_CLASS=...`, `-DGADGET_BOARD=...`). PlatformIO uses that to build every sketch with every
@@ -42,4 +42,4 @@ protocol through `../platformio.ini` (envs `<sketch>-<dmxnow|sacn|rf24>`).
 ## License
 
 The sketches in this folder are licensed under the BSD 2-Clause License, see [LICENSE](LICENSE).
-The libraries they use have their own licenses (MPL-2.0 for the dmxGadget family).
+The libraries they use have their own licenses (MPL-2.0 for the DMXGadget family).

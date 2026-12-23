@@ -7,13 +7,13 @@
  * The capture API is only compiled when WDMX_CAPTURE is defined for the library too
  * (env capture-rf24 sets it in build_flags).
  */
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 #ifndef GADGET_BOARD
 #define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
 #endif
 
-rf24DmxGadget gadget("Capture", GADGET_BOARD);
+RF24Gadget gadget("Capture", GADGET_BOARD);
 
 void setup() {
   gadget.setup();

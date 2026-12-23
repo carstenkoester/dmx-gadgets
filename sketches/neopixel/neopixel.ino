@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -11,7 +11,7 @@
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DmxNowDmxGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
 
 struct dmxData {
   uint8_t intensity;

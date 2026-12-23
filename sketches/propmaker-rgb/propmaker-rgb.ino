@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -14,7 +14,7 @@
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, rf24DmxGadget, "RGB", DMXGADGET_BOARD_HUZZAH32_RF24, 0);
+DMXGADGET(gadget, RF24Gadget, "RGB", DMXGADGET_BOARD_HUZZAH32_RF24, 0);
 
 DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
 

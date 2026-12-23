@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: BSD-2-Clause
 // Copyright (c) 2024-2026 Carsten Koester. See sketches/LICENSE.
 
-#include <dmxGadget.h>
+#include <DMXGadget.h>
 
 /*
  * Compile-time configurables
@@ -13,7 +13,7 @@
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DmxNowDmxGadget, "Candle", BOARD_TYPE);
+DMXGADGET(gadget, DMXNowGadget, "Candle", BOARD_TYPE);
 
 DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
 
