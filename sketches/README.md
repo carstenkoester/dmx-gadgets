@@ -18,10 +18,26 @@ library.
 | `strip-test` | a NeoPixel strip: red, green, blue, white, rainbow; no DMX, no gadget libraries (hardware check) | Sparkle Motion Mini (pin is a setting) |
 | `capture` | nothing: captures raw nRF24L01 wireless-DMX packets for troubleshooting | any RF24 board |
 
-Each `<name>/<name>.ino` opens in the Arduino IDE as it is. At the top of each sketch, `DMXGADGET(...)`
-names the protocol class (`DmxNowDmxGadget`, `sACNDmxGadget` or `rf24DmxGadget`) and the board: change
-them there. PlatformIO builds every sketch with every protocol through `../platformio.ini`
-(envs `<sketch>-<dmxnow|sacn|rf24>`).
+Each `<name>/<name>.ino` opens in the Arduino IDE as it is.
+
+### The `DMXGADGET(...)` line
+
+Near the top of every gadget sketch is a line like this:
+
+```cpp
+DMXGADGET(gadget, DmxNowDmxGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+```
+
+It says what the gadget is: how it receives DMX, its Bluetooth name, the board, and for NeoPixel sketches the
+number of LEDs. If you use another protocol or board, change it here; the rest of the sketch stays the same.
+
+- **Protocol:** `DmxNowDmxGadget` (DMXNow), `sACNDmxGadget` (sACN over WiFi or Ethernet) or `rf24DmxGadget`
+  (inexpensive 2.4 GHz wireless DMX).
+- **Board:** one of the names in [dmxGadget's board list](https://github.com/carstenkoester/dmxGadget#boards).
+
+For advanced users: the line also lets a build tool choose another protocol or board without editing the
+sketch (`-DGADGET_CLASS=...`, `-DGADGET_BOARD=...`). PlatformIO uses that to build every sketch with every
+protocol through `../platformio.ini` (envs `<sketch>-<dmxnow|sacn|rf24>`).
 
 ## License
 
