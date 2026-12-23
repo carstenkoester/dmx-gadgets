@@ -68,7 +68,7 @@ own examples, MPL-2.0.
 DmxNowDmxGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);  // name, board, LEDs
 BLEUIntConfigItem speed("Flicker Speed", 50, 1, 100);   // your own setting, next to the built-in ones
 
-void setup() { gadget.setup({&speed}); }
+void setup() { gadget.setup(speed); }
 
 void loop() {
   gadget.loop();
