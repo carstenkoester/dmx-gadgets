@@ -16,15 +16,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
-#ifndef GADGET_CLASS
-#define GADGET_CLASS DmxNowDmxGadget
-#endif
-#ifndef GADGET_BOARD
-#define GADGET_BOARD DMXGADGET_BOARD_SPARKLE_MOTION_MINI
-#endif
-GADGET_CLASS gadget("CandleNow", GADGET_BOARD, 0);
+DMXGADGET(gadget, DmxNowDmxGadget, "CandleNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
 
 // Pre-create a dimming curve
 uint16_t incandescent_curve[256];
