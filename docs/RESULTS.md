@@ -257,9 +257,11 @@ Also checked on 4.0:
   receivers lost 0.006-0.043% of 143,901 packets each; wired sACN lost none of 144,000.
 - **Size:** the firmware is about 25-50 KiB larger (2-4% of the image).
 
-**RF24 false data:** on both cores, the RF24 receiver sometimes starts reading the same payloads
-several times. The output can then flicker. This is not related to the core version and is tracked in
-[WirelessDMXReceiver#18](https://github.com/carstenkoester/WirelessDMXReceiver/issues/18).
+**RF24 false data (fixed):** on both cores, the RF24 receiver sometimes started reading the same
+payloads several times, and the output could flicker. The cause was the priority of its receive
+task, not the core version
+([WirelessDMXReceiver#18](https://github.com/carstenkoester/WirelessDMXReceiver/issues/18)); with
+the fix, a one-hour run showed none.
 
 **Moving a board from 3.x to 4.0:** core 4.0 may print `E esp_core_dump_flash: Core dump data
 check failed` at boot, if the board's core dump partition holds old data. It is harmless. To
