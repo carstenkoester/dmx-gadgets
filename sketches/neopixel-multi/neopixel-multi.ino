@@ -58,6 +58,7 @@ void loop() {
   dmxData dmx_data[num_cells];
 
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
   gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
 
   for(unsigned int i=0; i<LED_COUNT; i++) {
@@ -68,5 +69,4 @@ void loop() {
     }
   }
   gadget.strip.show();
-  delay(25);
 }
