@@ -7,6 +7,7 @@
     tools/arduino_cli_build.py --profile latest        # newest core and libraries
     tools/arduino_cli_build.py --profile core3 --setup # Arduino core 3.3
     tools/arduino_cli_build.py -t neopixel -t candle   # some targets only
+    tools/arduino_cli_build.py --library DMXNow        # one library's examples, and sketches using it
     tools/arduino_cli_build.py --markdown              # table as Markdown
     tools/arduino_cli_build.py --prune                 # delete each build folder once it has built
 
@@ -191,6 +192,8 @@ def main() -> int:
                     help="install or update the profile's core and libraries (network), then build")
     ap.add_argument("--setup-only", action="store_true", help="--setup, without building")
     ap.add_argument("-t", "--target", action="append", help="target to build (repeatable)")
+    ap.add_argument("--library", choices=sorted(cfg["library_targets"]),
+                    help="build the targets that check this library (library_targets in the JSON file)")
     ap.add_argument("-j", "--jobs", type=int, default=0, help="parallel compile jobs per sketch (0 = all cores)")
     ap.add_argument("--markdown", action="store_true")
     ap.add_argument("--log-dir", help="per-target logs go here (default logs/arduino-cli/<profile>)")
@@ -202,7 +205,7 @@ def main() -> int:
         print("arduino-cli not found on PATH (https://arduino.github.io/arduino-cli/latest/installation/)",
               file=sys.stderr)
         return 2
-    targets = args.target or names
+    targets = (args.target or []) + (cfg["library_targets"][args.library] if args.library else []) or names
     unknown = [t for t in targets if t not in names]
     if unknown:
         print(f"unknown target(s): {', '.join(unknown)}; known: {', '.join(names)}", file=sys.stderr)

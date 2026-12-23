@@ -1,0 +1,47 @@
+# Quick checks of the libraries as pinned here: arduino-lint with the Library Manager's rules, and the
+# native unit tests. (The sketches are not linted: arduino-lint wants a README and a licence file in
+# every sketch folder, and here they are in sketches/.) The builds are in arduino-cli.yml.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint (${{ matrix.library }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        library: [BLEConfig, DMXNow, WirelessDMXReceiver, dmxGadget]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: arduino/arduino-lint-action@v3
+        with:
+          path: libs/${{ matrix.library }}
+          compliance: strict
+          library-manager: submit   # once the libraries are in the Library Manager: update
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio==6.1.19
+      - run: python3 tools/native_tests.py

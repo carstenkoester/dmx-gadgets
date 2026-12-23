@@ -6,7 +6,9 @@
     "choose Minimal SPIFFS on the 4 MB boards (platformio.ini does the same) and on the Waveshare, whose",
     "IDE default is a 4 MB layout (platformio.ini: default_16MB.csv); the library examples keep the",
     "default table.",
-    "skip: the target is listed but not built (the reason is shown in the table)."
+    "skip: the target is listed but not built (the reason is shown in the table).",
+    "library_targets: what --library builds, the check of a pull request in that library's repository:",
+    "its examples and a few sketches that use it. Every sketch compiles all of dmxGadget's protocols."
   ],
   "board_manager_url": "https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json",
   "project_libraries": ["libs/BLEConfig", "libs/DMXNow", "libs/WirelessDMXReceiver", "libs/dmxGadget"],
@@ -74,5 +76,12 @@
     {"name": "ex-wdmx-receiver",            "sketch": "libs/WirelessDMXReceiver/examples/Receiver",  "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-dmxgadget-dimmer",         "sketch": "libs/dmxGadget/examples/Dimmer",              "fqbn": "esp32:esp32:sparklemotionmini"},
     {"name": "ex-dmxgadget-neopixelcolor",  "sketch": "libs/dmxGadget/examples/NeoPixelColor",       "fqbn": "esp32:esp32:sparklemotionmini"}
-  ]
+  ],
+  "library_targets": {
+    "BLEConfig":           ["ex-bleconfig-basic", "ex-bleconfig-configwindow", "neopixel"],
+    "DMXNow":              ["ex-dmxnow-receiver", "ex-dmxnow-transmitter", "neopixel",
+                            "dmxnow-transmitter-olimex", "dmxnow-transmitter-waveshare"],
+    "WirelessDMXReceiver": ["ex-wdmx-receiver", "neopixel"],
+    "dmxGadget":           ["ex-dmxgadget-dimmer", "ex-dmxgadget-neopixelcolor", "neopixel", "led", "propmaker-rgb"]
+  }
 }

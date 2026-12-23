@@ -34,6 +34,11 @@ tools/arduino_cli_build.py --setup          # the same sketches with the Arduino
   on the PATH and keeps its cores and libraries in `~/.cache/dmx-gadgets/arduino-cli` (or
   `$DMX_ARDUINO_CLI_DIR`), apart from any Arduino IDE installation.
 
+- GitHub Actions checks every pull request, here and in the library repositories: `arduino-lint` and
+  native tests for the libraries, and Arduino CLI builds. A library's pull request builds against `main` of
+  the other repositories, or against their branch of the same name if there is one
+  (`.github/workflows/library-checks.yml`).
+
 ## The libraries
 
 ```mermaid
