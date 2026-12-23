@@ -1,0 +1,105 @@
+# The checks for one library, called by the library repositories on every pull request:
+#
+#   jobs:
+#     checks:
+#       uses: carstenkoester/dmx-gadgets/.github/workflows/library-checks.yml@main
+#       with:
+#         library: DMXNow
+#
+#   lint    arduino-lint with the Library Manager's rules
+#   native  the library's unit tests on the host
+#   build   the library's examples and a few sketches that use it (tools/arduino_cli.json,
+#           "library_targets"), on Arduino core 4.0 and 3.3. dmx-gadgets and the other libraries are
+#           taken from their main branch. For a change that spans repositories, give the branches
+#           the same name: where that branch exists, it is used instead of main.
+name: Library checks
+
+on:
+  workflow_call:
+    inputs:
+      library:
+        description: Library name, as the folder under libs/
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/arduino-lint-action@v3
+        with:
+          compliance: strict
+          library-manager: submit   # once the library is in the Library Manager: update
+
+  native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio==6.1.19
+      - run: pio test -e native
+
+  build:
+    name: build (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [pinned, core3]
+    env:
+      LIBRARY: ${{ inputs.library }}
+      BRANCH: ${{ github.head_ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: carstenkoester/dmx-gadgets
+          ref: main
+          submodules: true
+
+      - uses: actions/checkout@v4
+        with:
+          path: .library-under-test
+
+      - name: Choose the versions
+        run: |
+          set -o pipefail
+          if git fetch -q --depth 1 origin "refs/heads/$BRANCH" 2>/dev/null; then
+            git checkout -q --detach FETCH_HEAD
+            git submodule update -q --init
+          fi
+          echo "- dmx-gadgets: $(git log -1 --format='%h %s')" | tee -a "$GITHUB_STEP_SUMMARY"
+          tools/ci_library_versions.sh "$LIBRARY" .library-under-test "$BRANCH" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.6.1
+
+      - name: Cache downloaded cores and libraries
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/dmx-gadgets/arduino-cli/downloads
+          key: arduino-cli-downloads-${{ matrix.profile }}-${{ hashFiles('tools/arduino_cli.json') }}
+          restore-keys: arduino-cli-downloads-${{ matrix.profile }}-
+
+      - name: Install core and libraries
+        run: python3 tools/arduino_cli_build.py --profile ${{ matrix.profile }} --setup-only
+
+      - name: Build
+        run: |
+          set -o pipefail
+          python3 tools/arduino_cli_build.py --profile ${{ matrix.profile }} --library "$LIBRARY" --markdown | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep the build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arduino-cli-logs-${{ matrix.profile }}
+          path: logs/arduino-cli/
+          if-no-files-found: ignore
