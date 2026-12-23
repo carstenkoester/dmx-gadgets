@@ -18,9 +18,9 @@ library.
 | `strip-test` | a NeoPixel strip: red, green, blue, white, rainbow; no DMX, no gadget libraries (hardware check) | Sparkle Motion Mini (pin is a setting) |
 | `capture` | nothing: captures raw nRF24L01 wireless-DMX packets for troubleshooting | any RF24 board |
 
-Each `<name>/<name>.ino` opens in the Arduino IDE as it is. At the top of each sketch, a short
-hook picks the protocol class (`DmxNowDmxGadget`, `sACNDmxGadget` or `rf24DmxGadget`) and the
-board; PlatformIO builds every sketch with every protocol through `../platformio.ini`
+Each `<name>/<name>.ino` opens in the Arduino IDE as it is. At the top of each sketch, `GADGET_CLASS`
+names the protocol class (`DmxNowDmxGadget`, `sACNDmxGadget` or `rf24DmxGadget`) and `GADGET_BOARD` the
+board: change them there. PlatformIO builds every sketch with every protocol through `../platformio.ini`
 (envs `<sketch>-<dmxnow|sacn|rf24>`).
 
 ## License

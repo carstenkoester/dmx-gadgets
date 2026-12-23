@@ -6,8 +6,7 @@
 /*
  * Compile-time configurables
  */
-// Build-matrix hook: the repository's platformio.ini selects protocol and board with
-// -DGADGET_CLASS=... and -DGADGET_BOARD=... . Without them this sketch builds as before.
+// Protocol and board. (Build tools may set others with -DGADGET_CLASS=... and -DGADGET_BOARD=...)
 #ifndef GADGET_CLASS
 #define GADGET_CLASS DmxNowDmxGadget
 #endif
