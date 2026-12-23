@@ -41,7 +41,7 @@ void loop() {
       gadget.strip.setPixelColor(i, pixelIntensity(dmx_data.red), pixelIntensity(dmx_data.green), pixelIntensity(dmx_data.blue));
     }
     gadget.strip.show();
-    delay(25);
+    gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
   } else {
     gadget.strip.rainbow(firstPixelHue, 1, 255, dmx_data.intensity, false);
     gadget.strip.show();

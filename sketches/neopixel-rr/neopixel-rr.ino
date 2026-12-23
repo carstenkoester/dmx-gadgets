@@ -36,12 +36,11 @@ void loop() {
   if (num_groups == 0) num_groups = 1;
 
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
   gadget.getValues(address, num_groups * sizeof(dmxData), &dmx_data);
 
   for(unsigned int i=0; i<gadget.strip.numPixels(); i++) {   // "LED Count" setting
     gadget.strip.setPixelColor(i, dmx_data[i % num_groups].red, dmx_data[i % num_groups].green, dmx_data[i % num_groups].blue);
   }
   gadget.strip.show();
-
-  delay(25);
 }

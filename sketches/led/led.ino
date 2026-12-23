@@ -8,22 +8,26 @@
  */
 #define LED_PIN        1
 #define BOARD_TYPE     DMXGADGET_BOARD_XIAO_ESP32S3
+#define PWM_BITS       13    // the most that works on all ESP32 variants
 
 /*
  * Runtime configurables and variables
  */
 DMXGADGET(gadget, DmxNowDmxGadget, "Candle", BOARD_TYPE);
 
+DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
+
 /*
  * Main functions
  */
 void setup() { 
   gadget.setup();
+  analogWriteResolution(LED_PIN, PWM_BITS);
 }
 
 void loop() {
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
 
-  analogWrite(LED_PIN, gadget.getValue(gadget.dmxAddress.value()));
-  delay(25);
+  analogWrite(LED_PIN, curve.convertValue(gadget.getValue(gadget.dmxAddress.value())));
 }

@@ -10,7 +10,7 @@
 const uint8_t            LED_PINS[2]         = {32, 33};      // Sparkle Motion Mini
 
 #define                  PWM_FREQ              100
-#define                  PWM_RESOLUTION_BITS   16
+#define                  PWM_RESOLUTION_BITS   13    // the most that works on all ESP32 variants
 
 
 BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten, as integer value. E.g. value "22" is a gamma of 2.2
@@ -20,8 +20,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
  */
 DMXGADGET(gadget, DmxNowDmxGadget, "RGBNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
 
-// Pre-create a dimming curve
-uint16_t incandescent_curve[256];
+DimmingCurve curve(2.2, PWM_RESOLUTION_BITS);   // setup() applies the "Gamma" setting
 uint8_t dmx_data[sizeof(LED_PINS)/sizeof(LED_PINS[0])];
 
 /*
@@ -34,24 +33,16 @@ void setup() {
     ledcAttach(LED_PINS[i], PWM_FREQ, PWM_RESOLUTION_BITS);
   }
   
-  Serial.printf("Using Gamma value of %f\n", ((double)pwm_correction_gamma.value()/10));
-  for (int i = 0; i < 256; i++) {
-    double linear_in = (double)i / 255.0;
-    double corrected_out = pow(linear_in, ((double)pwm_correction_gamma.value()/10)) * 65535.0;
-    incandescent_curve[i] = (uint16_t)round(corrected_out);
-    Serial.printf("%03d->%05d ", i, incandescent_curve[i]);
-    if ((i+1) % 8 == 0) {
-      Serial.printf("\n");
-    }
-  }
+  curve.setGamma(pwm_correction_gamma.value() / 10.0);
+  Serial.printf("Using a gamma of %.1f\n", curve.gamma());
 }
 
 void loop() {
   gadget.loop();
+  gadget.waitForNewValues();   // returns when a DMX value changes, or after 25 ms
 
   gadget.getValues(gadget.dmxAddress.value(), sizeof(dmx_data), &dmx_data);
   for (int i=0; i<(sizeof(LED_PINS)/sizeof(LED_PINS[0])); i++) {
-    ledcWrite(LED_PINS[i], incandescent_curve[dmx_data[i]]);
+    ledcWrite(LED_PINS[i], curve.convertValue(dmx_data[i]));
   }
-  delay(25);
 }
