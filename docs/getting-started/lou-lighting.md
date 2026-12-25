@@ -99,13 +99,14 @@ packets through four walls in the range tests ([RESULTS.md, section 4](../RESULT
 
 The transmitter firmware is part of the DMXNow library: `examples/DMXNow-Transmitter/DMXNow-Transmitter.ino`.
 
-- **Arduino IDE:** install the libraries as in the [Paula Propmaker guide](paula-propmaker.md#4-install-the-libraries-for-the-gadget-firmware)
-  (DMXNow, BLEConfig, sACN and NimBLE-Arduino are the ones it needs; for the Waveshare also
-  **Ethernet**). Open `examples/DMXNow-Transmitter/DMXNow-Transmitter.ino` from the DMXNow library
-  folder. Board: **OLIMEX ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB
-  CDC on boot enabled, 16 MB flash and OPI PSRAM. On both boards choose **Tools > Partition
-  Scheme > Minimal SPIFFS (1.9MB APP with OTA)** (with the default scheme the transmitter fills
-  over 95% of the app partition on the Olimex). Upload.
+- **Arduino IDE:** set the IDE up as in the [Paula Propmaker guide](paula-propmaker.md#2-install-the-arduino-ide).
+  In **Sketch > Include Library > Manage Libraries**, install **DMXNow**, **BLEConfig** and **sACN**
+  (by sstaub), for the Waveshare also **Ethernet**; if the IDE asks to install more libraries, choose
+  **Install all**. Then **File > Examples > DMXNow > DMXNow-Transmitter**. Board: **OLIMEX
+  ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB
+  flash and OPI PSRAM. On both boards choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP
+  with OTA)** (with the default scheme the transmitter fills over 95% of the app partition on the
+  Olimex). Upload.
 - **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter-olimex -t upload`, or
   `-e dmxnow-transmitter` for the Waveshare.
 

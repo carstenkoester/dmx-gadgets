@@ -27,7 +27,7 @@ tools/arduino_cli_build.py --setup          # the same sketches with the Arduino
   matrix; `custom_sketch` can point at a sketch folder outside this repository.
 - Every sketch folder still opens in the Arduino IDE. `tools/arduino_cli_build.py` checks that:
   it builds the sketches and library examples with the Arduino CLI on the Arduino board entries,
-  with the libraries as a ZIP install gives them. Profile `pinned` uses the core and library
+  with the libraries installed as the IDE does it. Profile `pinned` uses the core and library
   versions above, `--profile core3` core 3.3.13 with the same libraries, `--profile latest` the
   newest ones. It runs in GitHub Actions on every pull
   request; locally it needs [`arduino-cli`](https://arduino.github.io/arduino-cli/latest/installation/)
@@ -57,7 +57,7 @@ flowchart TD
 | [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver) | Receiver for the nRF24L01-based commercial wireless DMX transmitters; the protocol is summarised in its README |
 | [BLEConfig](https://github.com/carstenkoester/BLEConfig) | Generic runtime configuration over BLE (NimBLE): one characteristic per setting, persisted in NVS, ranges checked |
 
-Each library stands alone: Arduino Library Manager layout, `library.json` for PlatformIO, its
+Each library stands alone: in the Arduino Library Manager, with a `library.json` for PlatformIO, its
 own examples, MPL-2.0.
 
 ## A sketch of your own

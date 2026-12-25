@@ -52,15 +52,9 @@ rainbow. If it does not, check the wiring and the two numbers before going furth
 
 ## 4. Install the libraries for the gadget firmware
 
-1. **Sketch > Include Library > Manage Libraries**, and install each of these:
-   **NimBLE-Arduino**, **sACN** (by sstaub), **RF24**, **RingBuffer** (by Locoduino),
-   **Battery_18650_Stats**. (Adafruit NeoPixel is installed already.)
-2. Download each of these four as a ZIP (on its GitHub page, **Code > Download ZIP**) and add
-   it with **Sketch > Include Library > Add .ZIP Library**:
-   [DMXGadget](https://github.com/carstenkoester/DMXGadget),
-   [DMXNow](https://github.com/carstenkoester/DMXNow),
-   [BLEConfig](https://github.com/carstenkoester/BLEConfig),
-   [WirelessDMXReceiver](https://github.com/carstenkoester/WirelessDMXReceiver).
+1. **Sketch > Include Library > Manage Libraries**, search for **DMXGadget** and click **Install**.
+2. The IDE asks whether to install the other libraries DMXGadget needs as well: choose
+   **Install all**.
 
 ## 5. Put the gadget firmware on the board
 
