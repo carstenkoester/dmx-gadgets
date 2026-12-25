@@ -41,7 +41,7 @@ flowchart TD
 | | Wired sACN | DMXNow | sACN over WiFi | RF24 |
 |---|---|---|---|---|
 | Quickest when | the prop can have a cable | you add a new transmitter | the venue already sends sACN over WiFi, known to work | a compatible transmitter is already in use, or one transmitter feeds fixtures and props |
-| Transmitter | none: the prop is on the lighting network | Olimex ESP32-POE-ISO or Waveshare ESP32-S3-ETH with this project's firmware | a WiFi access point on the lighting network | an inexpensive 2.4 GHz wireless DMX transmitter on a DMX cable |
+| Transmitter | none: the prop is on the lighting network | a Waveshare ESP32-S3-ETH with this project's firmware | a WiFi access point on the lighting network | an inexpensive 2.4 GHz wireless DMX transmitter on a DMX cable |
 | Console output | sACN | sACN | sACN | DMX (or sACN through a node) |
 | Prop hardware | an ESP32 board with Ethernet: Olimex ESP32-POE-ISO, Waveshare ESP32-S3-ETH | off-the-shelf ESP32 boards, as they are | off-the-shelf ESP32 boards, as they are | ESP32 board + nRF24L01 module: wiring or an adapter board to build |
 | Smallest prop | a board with an Ethernet jack, plus the cable | XIAO ESP32S3, about 21 x 18 mm | XIAO ESP32S3, about 21 x 18 mm | bulkier: board, radio module and its antenna |
@@ -89,8 +89,14 @@ repeated four times a second when nothing changes.
 
 | Board | Notes |
 |---|---|
-| **Olimex ESP32-POE-ISO** (recommended) | Powered over Ethernet (PoE) or USB; Ethernet galvanically isolated. Get a version with a connector for an external antenna if you need range. |
-| Waveshare ESP32-S3-ETH | W5500 Ethernet. The onboard PCB antenna has much less range: for shows, move its antenna resistor to the IPEX connector and fit an external antenna. |
+| **Waveshare ESP32-S3-ETH** (recommended) | Powered over USB, or over Ethernet (PoE) with Waveshare's PoE module: buy the version that comes with it. For range it needs an external antenna, see below. |
+| Olimex ESP32-POE-ISO | **Not suitable as a DMXNow transmitter**, although the firmware runs on it. Its Ethernet and its radio disturb each other: now and then the network connection drops, and the gadgets can be without new values for half a minute or more. We know of no way to fix that in the firmware ([why](../RESULTS.md#12-olimex-esp32-poe-iso-ethernet-and-wifi-at-the-same-time)). Use it for [wired sACN](#wired-sacn), where WiFi is off. |
+
+**External antenna:** the Waveshare board has a connector (IPEX) for one, but leaves the factory with its
+small onboard antenna selected. Plugging an antenna in is not enough: a tiny resistor next to the
+connector has to be moved as well
+([Waveshare's instructions](https://docs.waveshare.com/ESP32-S3-ETH/FAQ)). That is a job for someone used to
+fine soldering. With the transmitter in the same room as the props you may not need it: try it first.
 
 An external antenna on the transmitter made the difference between nothing and ~30% of the
 packets through four walls in the range tests ([RESULTS.md, section 4](../RESULTS.md#4-dmxnow-range-antennas-and-placement)).
@@ -100,15 +106,12 @@ packets through four walls in the range tests ([RESULTS.md, section 4](../RESULT
 The transmitter firmware is part of the DMXNow library: `examples/DMXNow-Transmitter/DMXNow-Transmitter.ino`.
 
 - **Arduino IDE:** set the IDE up as in the [Paula Propmaker guide](paula-propmaker.md#2-install-the-arduino-ide).
-  In **Sketch > Include Library > Manage Libraries**, install **DMXNow**, **BLEConfig** and **sACN**
-  (by sstaub), for the Waveshare also **Ethernet**; if the IDE asks to install more libraries, choose
-  **Install all**. Then **File > Examples > DMXNow > DMXNow-Transmitter**. Board: **OLIMEX
-  ESP32-PoE-ISO**, or for the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB
-  flash and OPI PSRAM. On both boards choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP
-  with OTA)** (with the default scheme the transmitter fills over 95% of the app partition on the
-  Olimex). Upload.
-- **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter-olimex -t upload`, or
-  `-e dmxnow-transmitter` for the Waveshare.
+  In **Sketch > Include Library > Manage Libraries**, install **DMXNow**, **BLEConfig**, **sACN**
+  (by sstaub) and **Ethernet**; if the IDE asks to install more libraries, choose
+  **Install all**. Then **File > Examples > DMXNow > DMXNow-Transmitter**. Board: **ESP32S3
+  Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM. Choose **Tools > Partition
+  Scheme > Minimal SPIFFS (1.9MB APP with OTA)**. Upload.
+- **PlatformIO** (from this repository): `pio run -e dmxnow-transmitter -t upload`.
 
 The transmitter listens to one sACN universe and sends it as the same DMXNow universe: the
 **DMX Universe** setting below (default 1).

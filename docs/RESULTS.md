@@ -22,12 +22,13 @@ or an audience full of phones), and every venue's 2.4 GHz band is different.
 9. [Firmware size](#9-firmware-size)
 10. [Arduino ESP32 core 4.0](#10-arduino-esp32-core-40)
 11. [PWM resolution for LEDs](#11-pwm-resolution-for-leds)
-12. [Method](#12-method)
+12. [Olimex ESP32-POE-ISO: Ethernet and WiFi at the same time](#12-olimex-esp32-poe-iso-ethernet-and-wifi-at-the-same-time)
+13. [Method](#13-method)
 
 ## 1. Summary: the three wireless paths compared
 
 sACN from a computer at 40 packets/s, one universe. "Delay" is the delay above the fastest
-packets of a run (see [Method](#12-method)); the fastest packets themselves take about 1 ms.
+packets of a run (see [Method](#13-method)); the fastest packets themselves take about 1 ms.
 
 | Path | Receivers | Lost | Delay p95 | Delay max |
 |---|---|---|---|---|
@@ -55,7 +56,7 @@ packets of a run (see [Method](#12-method)); the fastest packets themselves take
   be skipped: in 10 s fades at 40 packets/s, 22% of the steps that lasted 25 ms never showed,
   1.3% of those that lasted 50 ms. Fades arrive as steps about 35 ms apart; chases or strobes
   faster than ~15 Hz can drop steps. Measured with one transmitter model, 4 runs of 3 fades
-  (section 12).
+  (section 13).
 
 ## 2. DMXNow: WiFi channel
 
@@ -303,7 +304,31 @@ cannot stay on all the time. The sketches use 13 bits. With a gamma of 2.2:
 | 13 | 4 | 251 |
 | 14 | 3 | 253 |
 
-## 12. Method
+## 12. Olimex ESP32-POE-ISO: Ethernet and WiFi at the same time
+
+As a DMXNow transmitter this board's Ethernet link sometimes dropped by itself: for under two seconds, but a network
+switch with classic spanning tree then keeps the port closed for another ~35 s, without sACN. It happened in
+21 of 80 test runs of 5.5 minutes. A Waveshare ESP32-S3-ETH on the same switch had none in that time, but it
+was a wired sACN gadget with its radio off.
+
+While the radio sends, the board's Ethernet chip (LAN8720) counts signal errors, and packets from the board go missing:
+
+| Radio | Signal errors per second | Packets from the board that went missing |
+|---|---|---|
+| off | 0 | 0.001% |
+| on, sending nothing | 0 | not measured |
+| 10 packets/s | ~20-40 | not measured |
+| 40 packets/s (a transmitter during a fade) | ~85-175 | 0.1% |
+
+It depends on how often the radio sends, much less on the transmit power (on average 116 errors per second at 2 dBm
+and 142 at 20 dBm, both with 40 packets/s) or on the packet length (530 or 50 bytes).
+
+The likely cause: on this board the ESP32 generates the clock of the Ethernet chip, and Espressif
+[warns](https://github.com/espressif/esp-idf/blob/master/examples/ethernet/README.md) that this clock is unstable when WiFi or
+Bluetooth is used at the same time. That the link drops come from the same clock is an assumption: they are rare,
+and none was seen in two hours with the radio off. The Waveshare's Ethernet chip (W5500) does not need a clock from the ESP32.
+
+## 13. Method
 
 - **Sender:** sACN from a Linux computer at 40 packets/s, universe 15, either constant values
   or 10-12 s fades. Most runs put a 16-bit counter into the last two slots, so that every packet
