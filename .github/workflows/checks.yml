@@ -32,7 +32,7 @@ jobs:
         with:
           path: libs/${{ matrix.library }}
           compliance: strict
-          library-manager: submit   # once the libraries are in the Library Manager: update
+          library-manager: update
 
   native:
     runs-on: ubuntu-latest

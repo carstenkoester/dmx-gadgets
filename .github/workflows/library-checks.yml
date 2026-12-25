@@ -33,7 +33,7 @@ jobs:
       - uses: arduino/arduino-lint-action@v3
         with:
           compliance: strict
-          library-manager: submit   # once the library is in the Library Manager: update
+          library-manager: update
 
   native:
     runs-on: ubuntu-latest
