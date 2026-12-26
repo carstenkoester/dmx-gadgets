@@ -28,7 +28,7 @@ struct dmxData {
  * Main functions
  */
 void setup() { 
-  gadget.setup();
+  gadget.setup(gadget.blackoutOnSignalLoss);
 
   analogWriteResolution(LED_R, PWM_BITS);
   analogWriteResolution(LED_G, PWM_BITS);

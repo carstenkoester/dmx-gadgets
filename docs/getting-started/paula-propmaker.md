@@ -94,10 +94,13 @@ finds the transmitter's WiFi channel by itself (its **Wifi Channel** setting is 
    shows up as **NeoNow-xxxxxx** (the sketch's name plus six characters that are different on
    every board).
 3. Connect. You will see one entry per setting, labelled **DMX Address**, **DMX Universe**,
-   **Wifi Channel**, **LED Count** and **Status LED Brightness**. Usually only the address and
-   the universe need changing. **Wifi Channel**: 0 searches all channels at every start-up (a
-   few seconds); 1-13 fixes it, if your lighting designer asks for that. **Status LED
-   Brightness**: 0-100 %; 0 keeps the board's status LED dark, e.g. for a prop on a dark stage.
+   **Wifi Channel**, **LED Count**, **Status LED Brightness** and **Blackout On Signal Loss**.
+   Usually only the address and the universe need changing. **Wifi Channel**: 0 searches all
+   channels at every start-up (a few seconds); 1-13 fixes it, if your lighting designer asks for
+   that. **Status LED Brightness**: 0-100 %; 0 keeps the board's status LED dark, e.g. for a prop
+   on a dark stage. **Blackout On Signal Loss**: what the lights do when the prop loses the signal.
+   0 keeps them as they are, 1 turns them off almost at once, 2 turns them off after 15 seconds.
+   Ask your lighting designer which one suits the show.
 4. Write the new value into each. The values are unsigned 32-bit numbers, lowest byte first:
    in nRF Connect choose the format **UINT32** and type the number. In an app that only takes
    bytes, send them lowest first (300 is `2C 01`). A value outside the allowed range is refused,
@@ -111,7 +114,7 @@ finds the transmitter's WiFi channel by itself (its **Wifi Channel** setting is 
 |---|---|
 | steady blinking | searching for the transmitter (check universe and channel) |
 | slow "breathing" | receiving DMX |
-| fast blinking | was receiving, but nothing for more than 3.5 s; after 20 s the gadget restarts and searches again |
+| fast blinking | was receiving, but nothing for more than 3.5 s; the gadget keeps searching and goes on when the signal is back |
 | 2 blinks, pause, 2 blinks, then a restart | (RF24 gadgets) the nRF24L01 radio module does not respond: check its wiring |
 | dark | "Status LED Brightness" is 0 (or the board has no status LED) |
 

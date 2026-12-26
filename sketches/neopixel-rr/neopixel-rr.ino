@@ -23,7 +23,7 @@ struct dmxData {
 BLEUIntConfigItem numGroups("LED Groups", 4, 1, MAX_GROUPS);
 
 void setup() {
-  gadget.setup(numGroups);
+  gadget.setup(numGroups, gadget.blackoutOnSignalLoss);
 }
 
 void loop() {
