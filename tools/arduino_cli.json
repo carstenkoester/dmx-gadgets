@@ -71,6 +71,7 @@
      "fqbn": "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=16M,PSRAM=opi,PartitionScheme=min_spiffs"},
     {"name": "ex-bleconfig-basic",          "sketch": "libs/BLEConfig/examples/basic",               "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-bleconfig-configwindow",   "sketch": "libs/BLEConfig/examples/ConfigWindow",        "fqbn": "esp32:esp32:esp32"},
+    {"name": "ex-dmxnow-basicreceiver",     "sketch": "libs/DMXNow/examples/BasicReceiver",          "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-dmxnow-receiver",          "sketch": "libs/DMXNow/examples/Receiver",               "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-dmxnow-transmitter",       "sketch": "libs/DMXNow/examples/Transmitter",            "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-wdmx-receiver",            "sketch": "libs/WirelessDMXReceiver/examples/Receiver",  "fqbn": "esp32:esp32:esp32"},
@@ -79,7 +80,7 @@
   ],
   "library_targets": {
     "BLEConfig":           ["ex-bleconfig-basic", "ex-bleconfig-configwindow", "neopixel"],
-    "DMXNow":              ["ex-dmxnow-receiver", "ex-dmxnow-transmitter", "neopixel",
+    "DMXNow":              ["ex-dmxnow-basicreceiver", "ex-dmxnow-receiver", "ex-dmxnow-transmitter", "neopixel",
                             "dmxnow-transmitter-olimex", "dmxnow-transmitter-waveshare"],
     "WirelessDMXReceiver": ["ex-wdmx-receiver", "neopixel"],
     "DMXGadget":           ["ex-dmxgadget-dimmer", "ex-dmxgadget-neopixelcolor", "neopixel", "led", "propmaker-rgb"]
