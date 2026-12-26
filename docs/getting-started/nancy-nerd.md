@@ -82,7 +82,11 @@ void loop() {
 - Include only the header of the protocol you use: then only that protocol's libraries are
   needed. `DMXGadget.h` includes all three.
 - `gadget.loop()` runs the status LED, closes the Bluetooth window and prints a status line every
-  5 s; call it every loop. The watchdog is fed by received DMX, not by the sketch.
+  5 s; call it every loop. It also feeds the watchdog: a sketch that does not call it for 20 s is
+  restarted (`gadget.watchdogSeconds`; 0 leaves the watchdog to you).
+- When the signal is gone, the last values stay, and the gadget searches in the background while your
+  `loop()` goes on. `setup(gadget.blackoutOnSignalLoss)` offers a Bluetooth setting that reads all
+  channels as 0 then. For anything else, look at `gadget.hasSignal()`.
 - Reads outside the universe return 0. The DMX buffer is written from the receive callback on
   the other core.
 

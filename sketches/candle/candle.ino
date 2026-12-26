@@ -24,7 +24,7 @@ DimmingCurve curve(2.2, PWM_RESOLUTION_BITS);   // setup() applies the "Gamma" s
  * Main functions
  */
 void setup() { 
-  gadget.setup(pwm_correction_gamma);
+  gadget.setup(pwm_correction_gamma, gadget.blackoutOnSignalLoss);
 
   ledcAttach(LED_CH1, PWM_FREQ, PWM_RESOLUTION_BITS);
 
