@@ -41,7 +41,7 @@ unsigned int num_cells = 0;
 
 void setup() {
   gadget.maxLedCount = 0;   // the cell map is per pixel: no "LED Count" setting
-  gadget.setup();
+  gadget.setup(gadget.signalLossBlackoutSeconds);
 
   for(unsigned int i=0; i<LED_COUNT; i++) {
     if (PIXEL_CELLS[i] > num_cells) {

@@ -153,12 +153,24 @@ Each gadget needs two settings, made from a phone in the minute after it is swit
 the [Paula Propmaker guide, step 6](paula-propmaker.md#6-set-it-up-from-your-phone)): **DMX
 Address** and **DMX Universe** (the transmitter's). Its **Wifi Channel** is 0 by default: at
 every start-up it searches channels 1-13 (a few seconds) and locks onto the first transmitter
-that sends its universe. Set the transmitter's channel instead (1-13) to skip the search. Either
-way a gadget ignores transmitters for other universes, so two transmitters can share a channel if
-each sends its own universe.
+that sends its universe. **If a prop has to react as fast as possible, set the transmitter's
+channel (1-13) instead:** it then skips the search, which can take about 5 seconds the first time a
+costume comes into range after it was switched on. The price: if you move the transmitter to
+another channel, you have to change these gadgets too. Either way a gadget ignores transmitters for
+other universes, so two transmitters can share a channel if each sends its own universe.
 
-If a gadget hears nothing for 20 s, it goes dark and restarts, and searches again. The
-transmitter's keepalives (four a second) keep it locked while the console sends nothing new.
+**When a gadget loses the signal**, it keeps its last look by default, and goes on as soon as the signal
+is back. After 15 s it also searches the channels again, in case the transmitter has moved. The setting
+**Signal Loss Blackout Seconds** turns the lights off after that many seconds without a signal; 0 = never,
+hold the last look. Decide per show: holding hides a short dropout, but a prop that misses the final
+blackout stays lit. Use 1 or 2 only where reception is good, otherwise it may flicker.
+**For costumes that leave the stage, 15 is a good start:** wings and dressing rooms often have no
+reception, and with 0 the costume would stay lit there. It lights up again within about a second when it is
+back in range.
+
+This is about the radio link. The transmitter repeats its last values four times a second, also when
+the console stops sending, so a gadget holds the last look then, whatever this setting is. After a
+restart the transmitter sends nothing until sACN arrives, and the gadgets treat that as a lost signal.
 
 ## sACN over WiFi
 

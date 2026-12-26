@@ -21,7 +21,7 @@ DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
  * Main functions
  */
 void setup() { 
-  gadget.setup();
+  gadget.setup(gadget.signalLossBlackoutSeconds);
   analogWriteResolution(LED_PIN, PWM_BITS);
 }
 
