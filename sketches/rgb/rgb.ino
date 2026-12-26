@@ -27,7 +27,7 @@ uint8_t dmx_data[sizeof(LED_PINS)/sizeof(LED_PINS[0])];
  * Main functions
  */
 void setup() {
-  gadget.setup(pwm_correction_gamma, gadget.blackoutOnSignalLoss);
+  gadget.setup(pwm_correction_gamma, gadget.signalLossBlackoutSeconds);
 
   for (int i=0; i<(sizeof(LED_PINS)/sizeof(LED_PINS[0])); i++) {
     ledcAttach(LED_PINS[i], PWM_FREQ, PWM_RESOLUTION_BITS);

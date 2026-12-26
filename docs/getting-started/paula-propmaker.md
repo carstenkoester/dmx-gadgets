@@ -94,13 +94,13 @@ finds the transmitter's WiFi channel by itself (its **Wifi Channel** setting is 
    shows up as **NeoNow-xxxxxx** (the sketch's name plus six characters that are different on
    every board).
 3. Connect. You will see one entry per setting, labelled **DMX Address**, **DMX Universe**,
-   **Wifi Channel**, **LED Count**, **Status LED Brightness** and **Blackout On Signal Loss**.
+   **Wifi Channel**, **LED Count**, **Status LED Brightness** and **Signal Loss Blackout Seconds**.
    Usually only the address and the universe need changing. **Wifi Channel**: 0 searches all
    channels at every start-up (a few seconds); 1-13 fixes it, if your lighting designer asks for
    that. **Status LED Brightness**: 0-100 %; 0 keeps the board's status LED dark, e.g. for a prop
-   on a dark stage. **Blackout On Signal Loss**: what the lights do when the prop loses the signal.
-   0 keeps them as they are, 1 turns them off almost at once, 2 turns them off after 15 seconds.
-   Ask your lighting designer which one suits the show.
+   on a dark stage. **Signal Loss Blackout Seconds**: when the prop loses the signal, its
+   lights go off after this many seconds. 0 keeps them as they are. Ask your lighting designer
+   what suits the show.
 4. Write the new value into each. The values are unsigned 32-bit numbers, lowest byte first:
    in nRF Connect choose the format **UINT32** and type the number. In an app that only takes
    bytes, send them lowest first (300 is `2C 01`). A value outside the allowed range is refused,
