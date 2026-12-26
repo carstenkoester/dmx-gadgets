@@ -161,10 +161,10 @@ other universes, so two transmitters can share a channel if each sends its own u
 
 **When a gadget loses the signal**, it keeps its last look by default, and goes on as soon as the signal
 is back. After 15 s it also searches the channels again, in case the transmitter has moved. The setting
-**Blackout On Signal Loss** changes what the lights do: 0 = hold, 1 = off almost at once (0.8 s), 2 = off
-after 15 s. Decide per show: holding hides a short dropout, but a prop that misses the final blackout
-stays lit. Use 1 only where reception is good, otherwise it may flicker.
-**For costumes that leave the stage, 2 is usually the best choice:** wings and dressing rooms often have no
+**Signal Loss Blackout Seconds** turns the lights off after that many seconds without a signal; 0 = never,
+hold the last look. Decide per show: holding hides a short dropout, but a prop that misses the final
+blackout stays lit. Use 1 or 2 only where reception is good, otherwise it may flicker.
+**For costumes that leave the stage, 15 is a good start:** wings and dressing rooms often have no
 reception, and with 0 the costume would stay lit there. It lights up again within about a second when it is
 back in range.
 

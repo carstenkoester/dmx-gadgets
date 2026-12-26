@@ -24,7 +24,7 @@ struct dmxData {
 uint16_t firstPixelHue = 0;
 
 void setup() {
-  gadget.setup(gadget.blackoutOnSignalLoss);
+  gadget.setup(gadget.signalLossBlackoutSeconds);
 }
 
 inline uint8_t pixelIntensity(uint8_t value)
