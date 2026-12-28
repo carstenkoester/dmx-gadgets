@@ -32,7 +32,9 @@ each one after a successful build, for small disks).
 Logs: logs/arduino-cli/<profile>/<target>.log (or --log-dir).
 
 Targets build one after another (the Arduino CLI uses all cores for one sketch; --jobs limits
-that). Exit status is non-zero if a target failed or a setup step failed.
+that). Setup steps download files; a step that fails is tried again, five times in all over about 4
+minutes, since the servers sometimes answer "503 Service Unavailable" for a moment. Exit status is
+non-zero if a target failed or a setup step failed.
 """
 import argparse
 import json
@@ -47,6 +49,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "tools", "arduino_cli.json")
 BASE = os.environ.get("DMX_ARDUINO_CLI_DIR") or os.path.expanduser("~/.cache/dmx-gadgets/arduino-cli")
 WARN_PCT = 90
+SETUP_RETRY_WAITS = (15, 30, 60, 120)  # seconds before each new try of a setup step
 
 
 def load_config():
@@ -100,11 +103,16 @@ def setup(cfg, profile, conf) -> int:
     if any("@" not in lib for lib in prof["libraries"]):
         steps.append(["lib", "upgrade"])
     for step in steps:
-        print(f"$ arduino-cli {' '.join(step)}", file=sys.stderr, flush=True)
-        p = cli(conf, *step, capture=False)
-        if p.returncode != 0:
-            print(f"setup failed: arduino-cli {' '.join(step)}", file=sys.stderr)
-            return 1
+        name = f"arduino-cli {' '.join(step)}"
+        for wait in (*SETUP_RETRY_WAITS, None):
+            print(f"$ {name}", file=sys.stderr, flush=True)
+            if cli(conf, *step, capture=False).returncode == 0:
+                break
+            if wait is None:
+                print(f"setup failed: {name}", file=sys.stderr)
+                return 1
+            print(f"setup step failed, trying again in {wait} s: {name}", file=sys.stderr, flush=True)
+            time.sleep(wait)
     return 0
 
 
