@@ -65,7 +65,7 @@ own examples, MPL-2.0.
 ```cpp
 #include <DMXNowGadget.h>      // or SACNGadget.h / RF24Gadget.h
 
-DMXNowGadget gadget("Lantern", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 30);  // name, board, LEDs
+DMXNowGadget gadget("Lantern", DMXGADGET_BOARD_DEFAULT, 30);   // name, board, LEDs
 BLEUIntConfigItem speed("Flicker Speed", 50, 1, 100);   // your own setting, next to the built-in ones
 
 void setup() { gadget.setup(speed); }
@@ -84,6 +84,8 @@ void loop() {
 - `gadget.loop()` runs the status LED, closes the Bluetooth window and prints a status line every
   5 s; call it every loop. It also feeds the watchdog: a sketch that does not call it for 20 s is
   restarted (`gadget.watchdogSeconds`; 0 leaves the watchdog to you).
+- `DMXGADGET_BOARD_DEFAULT` is the board selected in the Arduino IDE or in PlatformIO. PlatformIO has no
+  entry for the Sparkle Motion boards: name them there, e.g. `DMXGADGET_BOARD_SPARKLE_MOTION_MINI`.
 - When the signal is gone, the last values stay, and the gadget searches in the background while your
   `loop()` goes on. `setup(gadget.signalLossBlackoutSeconds)` offers a Bluetooth setting that reads
   all channels as 0 after that time. For anything else, look at `gadget.hasSignal()`.
@@ -92,11 +94,13 @@ void loop() {
 
 ## Hardware
 
-- Board table: `libs/DMXGadget/DMXGadget-boards.h`. Each entry is a struct of pins (status LED
+- Board table: `libs/DMXGadget/src/DMXGadget-boards.h`. Each entry is a struct of pins (status LED
   or status NeoPixel, NeoPixel data and power, button, battery voltage) and, for wired sACN, an
-  Ethernet block. A new board is a new entry; pass it to the gadget's constructor.
+  Ethernet block. A new board is a new entry; pass it to the gadget's constructor. For
+  small differences, change an entry on the spot: `DMXGADGET_BOARD_XIAO_ESP32S3.withNeoPixel(5)`,
+  `.withoutStatusLed()`, `.withStatusLed(pin)`.
 - Wired sACN: the Waveshare ESP32-S3-ETH (W5500) and Olimex ESP32-POE-ISO (LAN8720) entries
-  bring up Ethernet; their `_NO_ETHERNET` twins use WiFi on the same hardware.
+  bring up Ethernet; with `.withoutEthernet()` they use WiFi on the same hardware.
 - nRF24L01: CE GPIO 25, CSN GPIO 4, default SPI. A FeatherWing adapter PCB is in
   WirelessDMXReceiver's `pcb/`.
 - Flash: a gadget is ~1.1-1.3 MB. The 4 MB boards use the Minimal SPIFFS table (2 x 1.9 MB app,

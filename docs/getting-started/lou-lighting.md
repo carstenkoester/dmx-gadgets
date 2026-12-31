@@ -66,9 +66,12 @@ other sACN node. No radio is involved.
   ESP32-S3-ETH (W5500).
 - **Firmware:** any gadget sketch, put on the board as in the
   [Paula Propmaker guide, step 5](paula-propmaker.md#5-put-the-gadget-firmware-on-the-board),
-  with two names changed near the top of the sketch: the gadget class `DMXNowGadget` becomes
-  `SACNGadget`, and the board becomes `DMXGADGET_BOARD_OLIMEX_ESP32_POE_ISO` or
-  `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH`. Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
+  with two changes near the top of the sketch, in the line that starts with `DMXGADGET(`:
+  `DMXNowGadget` becomes `SACNGadget`, and `DMXGADGET_BOARD_DEFAULT` becomes
+  `DMXGADGET_BOARD_DEFAULT.withNeoPixel(5)` for the Olimex, or
+  `DMXGADGET_BOARD_WAVESHARE_ESP32_S3_ETH.withNeoPixel(5)` for the Waveshare. Instead of 5, write the
+  number of the pin (GPIO) that the strip's data wire is connected to (a sketch without a NeoPixel strip
+  does not need `.withNeoPixel(...)`). Arduino IDE board: **OLIMEX ESP32-PoE-ISO**, or for
   the Waveshare **ESP32S3 Dev Module** with USB CDC on boot enabled, 16 MB flash and OPI PSRAM.
   On both boards choose **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**: with
   the Olimex's default scheme the NeoPixel sketch fills 99% of the app partition, and the

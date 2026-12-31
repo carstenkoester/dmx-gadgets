@@ -16,7 +16,7 @@ BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DMXNowGadget, "CandleNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, 0);
+DMXGADGET(gadget, DMXNowGadget, "CandleNow", DMXGADGET_BOARD_DEFAULT, 0);
 
 DimmingCurve curve(2.2, PWM_RESOLUTION_BITS);   // setup() applies the "Gamma" setting
 

@@ -40,7 +40,7 @@ const int DMX_TIMEOUT = 3;    //
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DMXNowGadget, "Flame", DMXGADGET_BOARD_HUZZAH32_NO_STATUS, 0);
+DMXGADGET(gadget, DMXNowGadget, "Flame", DMXGADGET_BOARD_HUZZAH32.withoutStatusLed(), 0);
 BLEUIntConfigItem pwm_correction_gamma("Gamma", 22);  // Gamma multiplied by ten, as integer value. E.g. value "22" is a gamma of 2.2
 
 // Internal variables used to store output matrix state.
