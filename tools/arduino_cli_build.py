@@ -49,6 +49,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "tools", "arduino_cli.json")
 BASE = os.environ.get("DMX_ARDUINO_CLI_DIR") or os.path.expanduser("~/.cache/dmx-gadgets/arduino-cli")
 WARN_PCT = 90
+WLED_SLOT = 1536 * 1024   # app partition of WLED's 4 MB layout: gadgets should fit, to be installed from WLED
 SETUP_RETRY_WAITS = (15, 30, 60, 120)  # seconds before each new try of a setup step
 
 
@@ -253,6 +254,8 @@ def main() -> int:
             if pct >= WARN_PCT and r["result"] == "PASS":
                 warned += 1
                 note = f"warning: {pct:.1f}% of the app partition"
+            elif r["flash"] > WLED_SLOT:
+                note = "warning: too large for boards with WLED's partitions (1536 KiB)"
         ram = f"{r['ram']/1024:.0f} KiB" if r["ram"] else "-"
         board = by_name[r["name"]]["fqbn"].removeprefix("esp32:esp32:")
         out.append((r["name"], board, r["result"], f"{r['secs']:.0f} s", flash, ram, note))

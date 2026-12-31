@@ -4,8 +4,8 @@
     "Each target is a sketch folder on the Arduino board entry (FQBN, with the menu options the",
     "getting-started guides name) that its default GADGET_BOARD is written for. The guides have users",
     "choose Minimal SPIFFS on the 4 MB boards (platformio.ini does the same) and on the Waveshare, whose",
-    "IDE default is a 4 MB layout (platformio.ini: default_16MB.csv); the library examples keep the",
-    "default table.",
+    "IDE default is a 4 MB layout (platformio.ini: default_16MB.csv). DMXGadget's examples need it too",
+    "(update mode: over 1.25 MB); the other libraries' examples keep the default table.",
     "skip: the target is listed but not built (the reason is shown in the table).",
     "library_targets: what --library builds, the check of a pull request in that library's repository:",
     "its examples and a few sketches that use it. Every sketch compiles all of DMXGadget's protocols."
@@ -75,8 +75,8 @@
     {"name": "ex-dmxnow-receiver",          "sketch": "libs/DMXNow/examples/Receiver",               "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-dmxnow-transmitter",       "sketch": "libs/DMXNow/examples/Transmitter",            "fqbn": "esp32:esp32:esp32"},
     {"name": "ex-wdmx-receiver",            "sketch": "libs/WirelessDMXReceiver/examples/Receiver",  "fqbn": "esp32:esp32:esp32"},
-    {"name": "ex-dmxgadget-dimmer",         "sketch": "libs/DMXGadget/examples/Dimmer",              "fqbn": "esp32:esp32:sparklemotionmini"},
-    {"name": "ex-dmxgadget-neopixelcolor",  "sketch": "libs/DMXGadget/examples/NeoPixelColor",       "fqbn": "esp32:esp32:sparklemotionmini"}
+    {"name": "ex-dmxgadget-dimmer",         "sketch": "libs/DMXGadget/examples/Dimmer",              "fqbn": "esp32:esp32:sparklemotionmini:PartitionScheme=min_spiffs"},
+    {"name": "ex-dmxgadget-neopixelcolor",  "sketch": "libs/DMXGadget/examples/NeoPixelColor",       "fqbn": "esp32:esp32:sparklemotionmini:PartitionScheme=min_spiffs"}
   ],
   "library_targets": {
     "BLEConfig":           ["ex-bleconfig-basic", "ex-bleconfig-configwindow", "neopixel"],
