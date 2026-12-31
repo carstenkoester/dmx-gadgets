@@ -11,7 +11,7 @@
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_DEFAULT, LED_COUNT);
 
 struct dmxData {
   uint8_t intensity;

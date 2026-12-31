@@ -61,9 +61,14 @@ rainbow. If it does not, check the wiring and the two numbers before going furth
 1. **File > Open**: `sketches/neopixel/neopixel.ino`.
 2. Near the top, set `LED_COUNT` to the number of LEDs on your strip. (It can also be changed
    later from your phone, setting **LED Count**, without uploading again.)
-3. For a board other than the Sparkle Motion Mini: change `DMXGADGET_BOARD_SPARKLE_MOTION_MINI`
-   further down to your board's name (`DMXGADGET_BOARD_SPARKLE_MOTION`,
-   `DMXGADGET_BOARD_FEATHER_ESP32_V2`, `DMXGADGET_BOARD_XIAO_ESP32S3`, ...).
+3. The gadget uses the board you chose under **Tools > Board**. Only a board without a connector for
+   the strip needs a change, in the line that starts with `DMXGADGET(`. (The Sparkle Motion and
+   Sparkle Motion Mini have one.)
+   - Feather ESP32 V2, XIAO ESP32-S3: replace `DMXGADGET_BOARD_DEFAULT` with
+     `DMXGADGET_BOARD_DEFAULT.withNeoPixel(5)`. Instead of 5, write the number of the pin (GPIO) that
+     your strip's data wire is connected to. It is the same number as `STRIP_PIN` in the hardware test (step 3).
+   - HUZZAH32 with the PropMaker FeatherWing: replace it with
+     `DMXGADGET_BOARD_HUZZAH32_PROPMAKER_RF24` (this works without an RF24 radio module, too).
 4. **Tools > Partition Scheme > Minimal SPIFFS (1.9MB APP with OTA)**. This gives the firmware
    room to grow (the default leaves 1.2 MB, and a gadget is about that size). If your board's
    menu does not offer it (Feather ESP32 V2, XIAO ESP32S3), keep the default.

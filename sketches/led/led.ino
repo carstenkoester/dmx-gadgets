@@ -6,14 +6,13 @@
 /*
  * Compile-time configurables
  */
-#define LED_PIN        1
-#define BOARD_TYPE     DMXGADGET_BOARD_XIAO_ESP32S3
+#define LED_PIN        1     // D0 on the Seeed XIAO ESP32-S3; set it to match your board
 #define PWM_BITS       13    // the most that works on all ESP32 variants
 
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DMXNowGadget, "Candle", BOARD_TYPE);
+DMXGADGET(gadget, DMXNowGadget, "Candle", DMXGADGET_BOARD_DEFAULT);
 
 DimmingCurve curve(2.2, PWM_BITS);   // gamma 2.2
 

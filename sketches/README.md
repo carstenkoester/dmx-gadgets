@@ -10,7 +10,7 @@ library.
 | `led` | one PWM LED | Seeed XIAO ESP32-S3 |
 | `led-flame-bulb` | a flickering LED flame bulb (a matrix of LEDs, random flame pattern) | (pins of another board) |
 | `neopixel` | a NeoPixel strip, one colour | Sparkle Motion Mini |
-| `neopixel-multi` | a NeoPixel strip split into cells, one colour per cell | (pins of another board) |
+| `neopixel-multi` | a NeoPixel strip split into cells, one colour per cell | Sparkle Motion Mini |
 | `neopixel-rr` | a NeoPixel strip in N groups, one RGB colour (3 channels) per group, repeated along the strip | Sparkle Motion Mini |
 | `propmaker-rgb` | an RGB LED on the Adafruit PropMaker FeatherWing | HUZZAH32 + PropMaker |
 | `rgb` | an RGB LED | Sparkle Motion Mini |
@@ -25,7 +25,7 @@ Each `<name>/<name>.ino` opens in the Arduino IDE as it is.
 Near the top of every gadget sketch is a line like this:
 
 ```cpp
-DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_SPARKLE_MOTION_MINI, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoNow", DMXGADGET_BOARD_DEFAULT, LED_COUNT);
 ```
 
 It says what the gadget is: how it receives DMX, its Bluetooth name, the board, and for NeoPixel sketches the
@@ -33,7 +33,11 @@ number of LEDs. If you use another protocol or board, change it here; the rest o
 
 - **Protocol:** `DMXNowGadget` (DMXNow), `SACNGadget` (sACN over WiFi or Ethernet) or `RF24Gadget`
   (inexpensive 2.4 GHz wireless DMX).
-- **Board:** one of the names in [DMXGadget's board list](https://github.com/carstenkoester/DMXGadget#boards).
+- **Board:** `DMXGADGET_BOARD_DEFAULT` is the board selected under Tools > Board. A board that the IDE has no
+  entry for, or one with a FeatherWing or radio module on top, is named here instead; see
+  [DMXGadget's board list](https://github.com/carstenkoester/DMXGadget#boards).
+- **NeoPixel pin:** the two Sparkle Motion boards have a connector for the strip. On other boards, say which GPIO
+  the strip's data line is connected to: `DMXGADGET_BOARD_DEFAULT.withNeoPixel(5)`.
 
 For advanced users: the line also lets a build tool choose another protocol or board without editing the
 sketch (`-DGADGET_CLASS=...`, `-DGADGET_BOARD=...`). PlatformIO uses that to build every sketch with every

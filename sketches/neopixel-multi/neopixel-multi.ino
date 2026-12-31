@@ -30,7 +30,7 @@ const unsigned int PIXEL_CELLS[] = {
 /*
  * Runtime configurables and variables
  */
-DMXGADGET(gadget, DMXNowGadget, "NeoMCNow", DMXGADGET_BOARD_XIAO_ESP32S3, LED_COUNT);
+DMXGADGET(gadget, DMXNowGadget, "NeoMCNow", DMXGADGET_BOARD_DEFAULT, LED_COUNT);
 
 struct dmxData {
   uint8_t red;
